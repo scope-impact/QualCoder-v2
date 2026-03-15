@@ -24,14 +24,13 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
     QLabel,
-    QPushButton,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
-from design_system import ColorPalette, get_colors
+from design_system import Badge, Button, ColorPalette, get_colors
 from design_system.icons import Icon, get_qicon
 from design_system.tokens import RADIUS, SPACING, TYPOGRAPHY, hex_to_rgba
 
@@ -53,17 +52,6 @@ def format_attribute_value(attr_type: str, value: object) -> str:
         # Show date portion only if ISO format
         return s[:10] if len(s) >= 10 else s
     return str(value)
-
-
-def _type_badge_color(attr_type: str, colors: ColorPalette) -> tuple[str, str]:
-    """Return (background, text) color for an attribute type badge."""
-    mapping = {
-        "text": (colors.info_light, colors.info),
-        "number": (colors.success_light, colors.success),
-        "boolean": (colors.warning_light, colors.warning),
-        "date": (colors.secondary_light, colors.secondary),
-    }
-    return mapping.get(attr_type, (colors.surface_light, colors.text_secondary))
 
 
 class CaseAttributeDetailPanel(QFrame):
@@ -129,18 +117,18 @@ class CaseAttributeDetailPanel(QFrame):
             grid.addWidget(name_label, row_idx, 0)
 
             # Type badge
-            bg, fg = _type_badge_color(attr.attr_type, self._colors)
-            badge = QLabel(attr.attr_type)
+            _badge_variant = {
+                "text": "info",
+                "number": "success",
+                "boolean": "warning",
+                "date": "secondary",
+            }
+            badge = Badge(
+                text=attr.attr_type,
+                variant=_badge_variant.get(attr.attr_type, "default"),
+                colors=self._colors,
+            )
             badge.setFixedWidth(60)
-            badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            badge.setStyleSheet(f"""
-                background-color: {bg};
-                color: {fg};
-                font-size: {TYPOGRAPHY.text_xs - 1}px;
-                font-weight: {TYPOGRAPHY.weight_medium};
-                border-radius: {RADIUS.sm}px;
-                padding: 1px {SPACING.xs}px;
-            """)
             grid.addWidget(badge, row_idx, 1)
 
             # Value
@@ -438,50 +426,33 @@ class CaseTable(QFrame):
         layout.setContentsMargins(SPACING.xs, 0, SPACING.xs, 0)
         layout.setSpacing(SPACING.xs)
 
-        btn_style = f"""
-            QPushButton {{
-                background-color: transparent;
-                border: none;
-                border-radius: {RADIUS.sm}px;
-            }}
-            QPushButton:hover {{
-                background-color: {self._colors.surface_light};
-            }}
-        """
-
         # Expand/collapse button (QC-034.08 AC #1)
         if has_attributes:
             is_expanded = case_id in self._expanded_ids
             expand_icon = "mdi6.chevron-up" if is_expanded else "mdi6.chevron-down"
-            expand_btn = QPushButton()
+            expand_btn = Button(variant="icon", size="sm", colors=self._colors)
             expand_btn.setIcon(
                 get_qicon(expand_icon, color=self._colors.text_secondary)
             )
             expand_btn.setToolTip("Collapse attributes" if is_expanded else "Expand attributes")
-            expand_btn.setFixedSize(28, 28)
-            expand_btn.setStyleSheet(btn_style)
             expand_btn.clicked.connect(lambda _, cid=case_id: self._toggle_expand(cid))
             layout.addWidget(expand_btn)
 
         # Link source button
-        link_btn = QPushButton()
+        link_btn = Button(variant="icon", size="sm", colors=self._colors)
         link_btn.setIcon(
             get_qicon("mdi6.link-variant", color=self._colors.text_secondary)
         )
         link_btn.setToolTip("Link Source")
-        link_btn.setFixedSize(28, 28)
-        link_btn.setStyleSheet(btn_style)
         link_btn.clicked.connect(lambda: self.link_source.emit(case_id))
         layout.addWidget(link_btn)
 
         # Edit button
-        edit_btn = QPushButton()
+        edit_btn = Button(variant="icon", size="sm", colors=self._colors)
         edit_btn.setIcon(
             get_qicon("mdi6.pencil-outline", color=self._colors.text_secondary)
         )
         edit_btn.setToolTip("Edit Case")
-        edit_btn.setFixedSize(28, 28)
-        edit_btn.setStyleSheet(btn_style)
         edit_btn.clicked.connect(lambda: self.edit_case.emit(case_id))
         layout.addWidget(edit_btn)
 
