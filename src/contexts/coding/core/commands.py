@@ -92,6 +92,26 @@ class ApplyCodeCommand:
 
 
 @dataclass(frozen=True)
+class ApplyAVCodeCommand:
+    """Command to apply a code to a time range in audio/video."""
+
+    code_id: str
+    source_id: str
+    start_ms: int
+    end_ms: int
+    transcript: str | None = None
+    memo: str | None = None
+    importance: int = 0
+
+
+@dataclass(frozen=True)
+class RemoveAVCodeCommand:
+    """Command to remove a coded AV segment."""
+
+    segment_id: str
+
+
+@dataclass(frozen=True)
 class RemoveCodeCommand:
     """Command to remove a code from a segment."""
 

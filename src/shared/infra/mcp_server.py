@@ -646,6 +646,11 @@ class _CodingToolsContextWrapper:
         return cc.segment_repo if cc else None
 
     @property
+    def av_segment_repo(self):
+        cc = self._ctx.coding_context
+        return cc.av_segment_repo if cc else None
+
+    @property
     def event_bus(self):
         return self._ctx.event_bus
 

@@ -351,6 +351,7 @@ def coding_context_bundle(code_repo, segment_repo):
         code_repo=code_repo,
         category_repo=None,  # Not needed for most tests
         segment_repo=segment_repo,
+        av_segment_repo=None,  # Created by individual tests if needed
     )
 
 

@@ -8,6 +8,7 @@ from collections.abc import Callable
 from typing import Any
 
 from .auto_coding_handlers import AUTO_CODING_HANDLERS
+from .av_handlers import AV_HANDLERS
 from .base import CodingToolsContext, HandlerContext
 from .batch_handlers import BATCH_HANDLERS
 from .category_handlers import CATEGORY_HANDLERS
@@ -28,6 +29,7 @@ ALL_HANDLERS: dict[str, HandlerFunc] = {
     **AUTO_CODING_HANDLERS,
     **BATCH_HANDLERS,
     **CATEGORY_HANDLERS,
+    **AV_HANDLERS,
 }
 
 __all__ = [

@@ -637,6 +637,106 @@ class BatchNotUndone(FailureEvent):
 
 
 # ============================================================
+# AV Segment Failure Events
+# ============================================================
+
+
+@dataclass(frozen=True)
+class AVSegmentNotCoded(FailureEvent):
+    """Failure event: AV segment coding failed."""
+
+    code_id: CodeId | None = None
+    source_id: SourceId | None = None
+    start_ms: int | None = None
+    end_ms: int | None = None
+
+    @classmethod
+    def code_not_found(cls, code_id: CodeId) -> AVSegmentNotCoded:
+        """Code does not exist."""
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            event_type="AV_SEGMENT_NOT_CODED/CODE_NOT_FOUND",
+            code_id=code_id,
+        )
+
+    @classmethod
+    def source_not_found(cls, source_id: SourceId) -> AVSegmentNotCoded:
+        """Source does not exist."""
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            event_type="AV_SEGMENT_NOT_CODED/SOURCE_NOT_FOUND",
+            source_id=source_id,
+        )
+
+    @classmethod
+    def invalid_time_range(cls, start_ms: int, end_ms: int) -> AVSegmentNotCoded:
+        """Time range is invalid."""
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            event_type="AV_SEGMENT_NOT_CODED/INVALID_TIME_RANGE",
+            start_ms=start_ms,
+            end_ms=end_ms,
+        )
+
+    @classmethod
+    def overlapping_segment(
+        cls, code_id: CodeId, source_id: SourceId, start_ms: int, end_ms: int
+    ) -> AVSegmentNotCoded:
+        """Same code already applied to an overlapping time range."""
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            event_type="AV_SEGMENT_NOT_CODED/OVERLAPPING_SEGMENT",
+            code_id=code_id,
+            source_id=source_id,
+            start_ms=start_ms,
+            end_ms=end_ms,
+        )
+
+    @property
+    def message(self) -> str:
+        match self.reason:
+            case "CODE_NOT_FOUND":
+                return f"Code with id {self.code_id.value if self.code_id else 'unknown'} not found"
+            case "SOURCE_NOT_FOUND":
+                return f"Source with id {self.source_id.value if self.source_id else 'unknown'} not found"
+            case "INVALID_TIME_RANGE":
+                return f"Time range [{self.start_ms}:{self.end_ms}] is invalid"
+            case "OVERLAPPING_SEGMENT":
+                return f"Code already applied to overlapping range [{self.start_ms}:{self.end_ms}]"
+            case _:
+                return super().message
+
+
+@dataclass(frozen=True)
+class AVSegmentNotRemoved(FailureEvent):
+    """Failure event: AV segment removal failed."""
+
+    segment_id: SegmentId | None = None
+
+    @classmethod
+    def not_found(cls, segment_id: SegmentId) -> AVSegmentNotRemoved:
+        """AV segment does not exist."""
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            event_type="AV_SEGMENT_NOT_REMOVED/NOT_FOUND",
+            segment_id=segment_id,
+        )
+
+    @property
+    def message(self) -> str:
+        match self.reason:
+            case "NOT_FOUND":
+                return f"AV segment with id {self.segment_id.value if self.segment_id else 'unknown'} not found"
+            case _:
+                return super().message
+
+
+# ============================================================
 # Type Unions
 # ============================================================
 
@@ -653,11 +753,17 @@ CategoryFailureEvent = CategoryNotCreated | CategoryNotRenamed | CategoryNotDele
 
 SegmentFailureEvent = SegmentNotCoded | SegmentNotRemoved | SegmentNotUpdated
 
+AVSegmentFailureEvent = AVSegmentNotCoded | AVSegmentNotRemoved
+
 BatchFailureEvent = BatchNotCreated | BatchNotUndone
 
 # All failure events from the Coding context
 CodingContextFailureEvent = (
-    CodeFailureEvent | CategoryFailureEvent | SegmentFailureEvent | BatchFailureEvent
+    CodeFailureEvent
+    | CategoryFailureEvent
+    | SegmentFailureEvent
+    | AVSegmentFailureEvent
+    | BatchFailureEvent
 )
 
 
@@ -681,6 +787,9 @@ __all__ = [
     "SegmentNotCoded",
     "SegmentNotRemoved",
     "SegmentNotUpdated",
+    # AV Segment Failure Events
+    "AVSegmentNotCoded",
+    "AVSegmentNotRemoved",
     # Batch Failure Events
     "BatchNotCreated",
     "BatchNotUndone",
@@ -688,6 +797,7 @@ __all__ = [
     "CodeFailureEvent",
     "CategoryFailureEvent",
     "SegmentFailureEvent",
+    "AVSegmentFailureEvent",
     "BatchFailureEvent",
     "CodingContextFailureEvent",
 ]

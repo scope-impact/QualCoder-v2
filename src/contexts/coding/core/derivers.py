@@ -24,8 +24,11 @@ from src.contexts.coding.core.entities import (
     Color,
     Segment,
     TextPosition,
+    TimeRange,
 )
 from src.contexts.coding.core.events import (
+    AVSegmentCoded,
+    AVSegmentUncoded,
     BatchCreated,
     BatchUndone,
     CategoryCreated,
@@ -43,6 +46,8 @@ from src.contexts.coding.core.events import (
     SegmentUncoded,
 )
 from src.contexts.coding.core.failure_events import (
+    AVSegmentNotCoded,
+    AVSegmentNotRemoved,
     BatchNotCreated,
     BatchNotUndone,
     CategoryNotCreated,
@@ -671,6 +676,99 @@ def derive_update_segment_memo(
         segment_id=segment_id,
         old_memo=segment.memo,
         new_memo=new_memo,
+    )
+
+
+# ============================================================
+# AV Segment Derivers
+# ============================================================
+
+
+def derive_apply_code_to_av(
+    code_id: CodeId,
+    source_id: SourceId,
+    start_ms: int,
+    end_ms: int,
+    transcript: str | None,
+    memo: str | None,
+    importance: int,  # noqa: ARG001 - reserved for importance levels
+    owner: str | None,  # noqa: ARG001 - reserved for audit trail
+    state: CodingState,
+) -> AVSegmentCoded | AVSegmentNotCoded:
+    """
+    Derive an AVSegmentCoded event or failure event for AV coding.
+
+    Args:
+        code_id: Code to apply
+        source_id: Source audio/video
+        start_ms: Start time in milliseconds
+        end_ms: End time in milliseconds
+        transcript: Transcript excerpt for this range
+        memo: Optional memo
+        importance: Importance level
+        owner: Owner identifier
+        state: Current coding state
+
+    Returns:
+        AVSegmentCoded event or AVSegmentNotCoded failure event
+    """
+    # Check code exists
+    code = next((c for c in state.existing_codes if c.id == code_id), None)
+    if code is None:
+        return AVSegmentNotCoded.code_not_found(code_id)
+
+    # Check source exists
+    if not state.source_exists:
+        return AVSegmentNotCoded.source_not_found(source_id)
+
+    # Validate time range
+    if start_ms < 0 or end_ms <= start_ms:
+        return AVSegmentNotCoded.invalid_time_range(start_ms, end_ms)
+
+    time_range = TimeRange(start_ms=start_ms, end_ms=end_ms)
+
+    # Check for overlapping segments with the same code on the same source
+    for seg in state.existing_segments:
+        if (
+            hasattr(seg, "time_range")
+            and seg.code_id == code_id
+            and seg.source_id == source_id
+            and seg.time_range.overlaps(time_range)
+        ):
+            return AVSegmentNotCoded.overlapping_segment(
+                code_id, source_id, start_ms, end_ms
+            )
+
+    # Generate segment ID
+    segment_id = SegmentId.new()
+    source_name = f"Source-{source_id.value}"
+
+    return AVSegmentCoded.create(
+        segment_id=segment_id,
+        code_id=code_id,
+        code_name=code.name,
+        source_id=source_id,
+        source_name=source_name,
+        time_range=time_range,
+        transcript=transcript,
+        memo=memo,
+        owner=owner,
+    )
+
+
+def derive_remove_av_segment(
+    segment_id: SegmentId,
+    state: CodingState,
+) -> AVSegmentUncoded | AVSegmentNotRemoved:
+    """Derive an AVSegmentUncoded event or failure event."""
+    segment = next((s for s in state.existing_segments if s.id == segment_id), None)
+    if segment is None:
+        return AVSegmentNotRemoved.not_found(segment_id)
+
+    return AVSegmentUncoded.create(
+        segment_id=segment_id,
+        code_id=segment.code_id,
+        source_id=segment.source_id,
     )
 
 

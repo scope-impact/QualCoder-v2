@@ -121,6 +121,7 @@ class CodingContext:
     code_repo: CodeRepositoryProtocol
     category_repo: CategoryRepositoryProtocol
     segment_repo: SegmentRepositoryProtocol
+    av_segment_repo: Any = None
 
     @classmethod
     def create(
@@ -130,6 +131,9 @@ class CodingContext:
         """Create a CodingContext with all repositories."""
         if connection is None:
             raise ValueError("Connection required")
+        from src.contexts.coding.infra.av_segment_repository import (
+            SQLiteAVSegmentRepository,
+        )
         from src.contexts.coding.infra.repositories import (
             SQLiteCategoryRepository,
             SQLiteCodeRepository,
@@ -140,6 +144,7 @@ class CodingContext:
             code_repo=SQLiteCodeRepository(connection),
             category_repo=SQLiteCategoryRepository(connection),
             segment_repo=SQLiteSegmentRepository(connection),
+            av_segment_repo=SQLiteAVSegmentRepository(connection),
         )
 
 

@@ -11,7 +11,7 @@ Event type convention: coding.{entity}_{action}
 from dataclasses import dataclass
 from typing import ClassVar
 
-from src.contexts.coding.core.entities import BatchId, Color, TextPosition
+from src.contexts.coding.core.entities import BatchId, Color, TextPosition, TimeRange
 from src.shared.common.types import (
     CategoryId,
     CodeId,
@@ -384,6 +384,78 @@ class SegmentMemoUpdated(DomainEvent):
 
 
 # ============================================================
+# AV Segment Events
+# ============================================================
+
+
+@dataclass(frozen=True)
+class AVSegmentCoded(DomainEvent):
+    """A code was applied to a time range in audio/video."""
+
+    event_type: ClassVar[str] = "coding.av_segment_coded"
+
+    segment_id: SegmentId
+    code_id: CodeId
+    code_name: str
+    source_id: SourceId
+    source_name: str
+    time_range: TimeRange
+    transcript: str | None = None
+    memo: str | None = None
+    owner: str | None = None
+
+    @classmethod
+    def create(
+        cls,
+        segment_id: SegmentId,
+        code_id: CodeId,
+        code_name: str,
+        source_id: SourceId,
+        source_name: str,
+        time_range: TimeRange,
+        transcript: str | None = None,
+        memo: str | None = None,
+        owner: str | None = None,
+    ) -> "AVSegmentCoded":
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            segment_id=segment_id,
+            code_id=code_id,
+            code_name=code_name,
+            source_id=source_id,
+            source_name=source_name,
+            time_range=time_range,
+            transcript=transcript,
+            memo=memo,
+            owner=owner,
+        )
+
+
+@dataclass(frozen=True)
+class AVSegmentUncoded(DomainEvent):
+    """A code was removed from an AV segment."""
+
+    event_type: ClassVar[str] = "coding.av_segment_uncoded"
+
+    segment_id: SegmentId
+    code_id: CodeId
+    source_id: SourceId
+
+    @classmethod
+    def create(
+        cls, segment_id: SegmentId, code_id: CodeId, source_id: SourceId
+    ) -> "AVSegmentUncoded":
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            segment_id=segment_id,
+            code_id=code_id,
+            source_id=source_id,
+        )
+
+
+# ============================================================
 # Batch Events (Auto-coding operations)
 # ============================================================
 
@@ -461,7 +533,9 @@ CategoryEvent = CategoryCreated | CategoryRenamed | CategoryDeleted
 
 SegmentEvent = SegmentCoded | SegmentUncoded | SegmentMemoUpdated
 
+AVSegmentEvent = AVSegmentCoded | AVSegmentUncoded
+
 BatchEvent = BatchCreated | BatchUndone
 
 # All events from the Coding context
-CodingEvent = CodeEvent | CategoryEvent | SegmentEvent | BatchEvent
+CodingEvent = CodeEvent | CategoryEvent | SegmentEvent | AVSegmentEvent | BatchEvent
