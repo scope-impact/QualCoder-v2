@@ -1,0 +1,2 @@
+ERROR    asyncio:base_events.py:1785 Task was destroyed but it is pending!
+task: <Task pending name='Task-149' coro=<MCPServerManager.serve_async() running at /home/runner/work/QualCoder-v2/QualCoder-v2/src/shared/infra/mcp_server.py:138> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()]>>

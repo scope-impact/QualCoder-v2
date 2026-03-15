@@ -1,0 +1,3 @@
+INFO     qualcoder.mcp:mcp_server.py:131 Server starting on port 19807 (debug=False, unified loop)
+INFO     qualcoder.mcp:mcp_server.py:227 Server ready at http://localhost:19807
+INFO     qualcoder.mcp:mcp_server.py:150 Server stopping...

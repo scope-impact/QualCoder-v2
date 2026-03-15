@@ -1,0 +1,39 @@
+INFO     qualcoder.mcp:mcp_server.py:131 Server starting on port 18339 (debug=True, unified loop)
+INFO     qualcoder.mcp:mcp_server.py:227 Server ready at http://localhost:18339
+DEBUG    qualcoder.mcp:mcp_server.py:172 GET /tools
+DEBUG    qualcoder.mcp:mcp_server.py:179 GET /tools -> 200 (1.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Anxiety", "color": "#FF0000"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (5.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (5.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Stress", "color": "#FF5500"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.4ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (2.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Resilience", "color": "#00FF00"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (2.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/batch_apply_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: batch_apply_codes args={"operations": [{"code_id": "019cf2b3-8b3c-7ba3-b0ff-701b3f4bcfcc", "source_id": "019cf2b3-8b47-7ee2-8603-8f43b9cbdfeb", "start_position": 0, "end_position": 30}]}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool batch_apply_codes completed: success=True (3.4ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/batch_apply_codes -> 200 (3.8ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_category args={"name": "Emotional Responses"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_category completed: success=True (3.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_category -> 200 (3.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_category args={"name": "Coping Mechanisms", "parent_id": "019cf2b3-8b53-7342-af81-189a8f99fcf4", "memo": "How students cope with challenges"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_category completed: success=True (2.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_category -> 200 (2.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_category args={}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_category completed: success=False (0.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_category -> 200 (0.4ms)
+INFO     qualcoder.mcp:mcp_server.py:150 Server stopping...
+ERROR    asyncio:base_events.py:1785 Task was destroyed but it is pending!
+task: <Task pending name='Task-55' coro=<MCPServerManager.serve_async() running at /home/runner/work/QualCoder-v2/QualCoder-v2/src/shared/infra/mcp_server.py:138>>
+ERROR    asyncio:base_events.py:1785 Task was destroyed but it is pending!
+task: <Task pending name='Task-60' coro=<RequestHandler.start() running at /home/runner/work/QualCoder-v2/QualCoder-v2/.venv/lib/python3.11/site-packages/aiohttp/web_protocol.py:565> wait_for=<Future cancelled> cb=[Server.connection_lost.<locals>.<lambda>() at /home/runner/work/QualCoder-v2/QualCoder-v2/.venv/lib/python3.11/site-packages/aiohttp/web_server.py:50]>
+ERROR    qualcoder.projects.core:auto_commit.py:61 auto_commit: skipped reason=NOT_INITIALIZED
+ERROR    src.contexts.projects.infra.version_control_listener:version_control_listener.py:163 VCS auto-commit failed: Version control not initialized [AUTO_COMMIT_SKIPPED/NOT_INITIALIZED]

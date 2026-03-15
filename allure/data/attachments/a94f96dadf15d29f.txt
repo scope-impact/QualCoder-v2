@@ -1,0 +1,25 @@
+INFO     qualcoder.mcp:mcp_server.py:131 Server starting on port 18442 (debug=True, unified loop)
+INFO     qualcoder.mcp:mcp_server.py:227 Server ready at http://localhost:18442
+DEBUG    qualcoder.mcp:mcp_server.py:172 GET /tools
+DEBUG    qualcoder.mcp:mcp_server.py:179 GET /tools -> 200 (1.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Tech issues", "color": "#E53935", "memo": "Initial code"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (5.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (5.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/rename_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: rename_code args={"code_id": "019cf2b3-af13-70b0-9c49-e4bf01a2e789", "new_name": "Digital literacy gap"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool rename_code completed: success=True (3.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/rename_code -> 200 (3.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/update_code_memo
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: update_code_memo args={"code_id": "019cf2b3-af13-70b0-9c49-e4bf01a2e789", "memo": "THEME: Digital Literacy Gap\n\nDEFINITION: Captures the mismatch between institutional assumptions about student digital competency and stu...
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool update_code_memo completed: success=True (2.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/update_code_memo -> 200 (2.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/get_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: get_code args={"code_id": "019cf2b3-af13-70b0-9c49-e4bf01a2e789"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool get_code completed: success=True (0.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/get_code -> 200 (0.9ms)
+INFO     qualcoder.mcp:mcp_server.py:150 Server stopping...
+ERROR    asyncio:base_events.py:1785 Task was destroyed but it is pending!
+task: <Task pending name='Task-224' coro=<MCPServerManager.serve_async() running at /home/runner/work/QualCoder-v2/QualCoder-v2/src/shared/infra/mcp_server.py:138> wait_for=<Future finished result=True>>
+ERROR    qualcoder.projects.core:auto_commit.py:61 auto_commit: skipped reason=NOT_INITIALIZED
+ERROR    src.contexts.projects.infra.version_control_listener:version_control_listener.py:163 VCS auto-commit failed: Version control not initialized [AUTO_COMMIT_SKIPPED/NOT_INITIALIZED]

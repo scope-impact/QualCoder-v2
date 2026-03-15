@@ -1,0 +1,101 @@
+INFO     qualcoder.mcp:mcp_server.py:131 Server starting on port 18723 (debug=True, unified loop)
+INFO     qualcoder.mcp:mcp_server.py:227 Server ready at http://localhost:18723
+DEBUG    qualcoder.mcp:mcp_server.py:172 GET /tools
+DEBUG    qualcoder.mcp:mcp_server.py:179 GET /tools -> 200 (1.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Data sharing attitudes", "color": "#4CAF50"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (5.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (5.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Open research barriers", "color": "#F44336"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (2.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Participant consent", "color": "#FF9800"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (2.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Research philosophy", "color": "#2196F3"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (2.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Trust in repositories", "color": "#9C27B0"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (2.4ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Anonymization challenges", "color": "#795548"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.4ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (2.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/batch_apply_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: batch_apply_codes args={"operations": [{"code_id": "019cf2b3-99e3-70a3-a89e-764aeaeb3b47", "source_id": "019cf2b3-99d9-7732-8c40-896d9e5159fe", "start_position": 8420, "end_position": 8464}, {"code_id": "019cf2b3-99f0-7963-...
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool batch_apply_codes completed: success=True (8.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/batch_apply_codes -> 200 (8.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_category args={"name": "Navigating Openness in Qualitative Research", "memo": "How researchers conceptualize and practice open data sharing"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_category completed: success=True (2.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_category -> 200 (3.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_category args={"name": "Ethical Stewardship of Participant Data", "memo": "Tensions between open science ideals and participant protection"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_category completed: success=True (4.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_category -> 200 (4.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_category args={"name": "Infrastructures of Trust", "memo": "Institutional systems, repositories, and policies shaping open practices"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_category completed: success=True (2.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_category -> 200 (2.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/move_code_to_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: move_code_to_category args={"code_id": "019cf2b3-99e3-70a3-a89e-764aeaeb3b47", "category_id": "019cf2b3-9a06-75e0-97fa-e3d117ef2c86"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool move_code_to_category completed: success=True (3.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/move_code_to_category -> 200 (3.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/move_code_to_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: move_code_to_category args={"code_id": "019cf2b3-99f0-7963-a552-7c6d1b928ade", "category_id": "019cf2b3-9a06-75e0-97fa-e3d117ef2c86"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool move_code_to_category completed: success=True (2.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/move_code_to_category -> 200 (2.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/move_code_to_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: move_code_to_category args={"code_id": "019cf2b3-99ed-7503-bd7e-053570fc3d2a", "category_id": "019cf2b3-9a0d-7f51-b339-b15900406cdb"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool move_code_to_category completed: success=True (2.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/move_code_to_category -> 200 (2.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/move_code_to_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: move_code_to_category args={"code_id": "019cf2b3-99f8-7153-bb90-0b8e6d437ca3", "category_id": "019cf2b3-9a0d-7f51-b339-b15900406cdb"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool move_code_to_category completed: success=True (3.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/move_code_to_category -> 200 (3.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/move_code_to_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: move_code_to_category args={"code_id": "019cf2b3-99e9-7ec0-a3dc-e55b738c7afb", "category_id": "019cf2b3-9a11-70c1-ba44-372d80c53dee"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool move_code_to_category completed: success=True (2.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/move_code_to_category -> 200 (3.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/move_code_to_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: move_code_to_category args={"code_id": "019cf2b3-99f4-7ab2-bd42-2a6cb4312c47", "category_id": "019cf2b3-9a11-70c1-ba44-372d80c53dee"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool move_code_to_category completed: success=True (2.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/move_code_to_category -> 200 (2.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/merge_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: merge_codes args={"source_code_id": "019cf2b3-99e9-7ec0-a3dc-e55b738c7afb", "target_code_id": "019cf2b3-99f4-7ab2-bd42-2a6cb4312c47"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool merge_codes completed: success=True (3.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/merge_codes -> 200 (3.8ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/get_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: get_code args={"code_id": "019cf2b3-99e9-7ec0-a3dc-e55b738c7afb"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool get_code completed: success=False (0.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/get_code -> 200 (0.8ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/rename_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: rename_code args={"code_id": "019cf2b3-99f4-7ab2-bd42-2a6cb4312c47", "new_name": "Institutional trust and open infrastructure"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool rename_code completed: success=True (2.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/rename_code -> 200 (2.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/update_code_memo
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: update_code_memo args={"code_id": "019cf2b3-99f4-7ab2-bd42-2a6cb4312c47", "memo": "THEME: Institutional Trust and Open Infrastructure\n\nDEFINITION: Captures how researchers' willingness to share data\nis shaped by trust i...
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool update_code_memo completed: success=True (2.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/update_code_memo -> 200 (3.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_codes args={}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_codes completed: success=True (0.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_codes -> 200 (0.8ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_categories
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_categories args={}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_categories completed: success=True (0.8ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_categories -> 200 (1.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/get_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: get_code args={"code_id": "019cf2b3-99f4-7ab2-bd42-2a6cb4312c47"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool get_code completed: success=True (0.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/get_code -> 200 (0.8ms)
+INFO     qualcoder.mcp:mcp_server.py:150 Server stopping...
+ERROR    asyncio:base_events.py:1785 Task was destroyed but it is pending!
+task: <Task pending name='Task-203' coro=<MCPServerManager.serve_async() running at /home/runner/work/QualCoder-v2/QualCoder-v2/src/shared/infra/mcp_server.py:138> wait_for=<Future finished result=True>>
+ERROR    qualcoder.projects.core:auto_commit.py:61 auto_commit: skipped reason=NOT_INITIALIZED
+ERROR    src.contexts.projects.infra.version_control_listener:version_control_listener.py:163 VCS auto-commit failed: Version control not initialized [AUTO_COMMIT_SKIPPED/NOT_INITIALIZED]
