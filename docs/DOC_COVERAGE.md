@@ -116,6 +116,15 @@ E2E column: number of `@allure.story` test classes covering that task.
 | QC-030.02 | Semantic Search | [ai-features.md](user-manual/ai-features.md) | - | 0 | :x: |
 | QC-030.03 | Auto-coding | [ai-features.md](user-manual/ai-features.md) | auto-code-pattern.png, auto-code-preview.png | 0 | :white_check_mark: |
 
+### QC-031 Apply Codes to AV
+
+| ID | Story | Doc Page | Screenshots | E2E | Status |
+|----|-------|----------|-------------|-----|--------|
+| QC-031.03 | Apply Code to Time Range | [coding.md](user-manual/coding.md), [mcp-api.md](api/mcp-api.md) | media-player.png | 7 | :construction: |
+| QC-031.05 | Transcribe Media | [coding.md](user-manual/coding.md), [mcp-api.md](api/mcp-api.md) | - | 2 | :construction: |
+| QC-031.06 | Detect Speakers | [coding.md](user-manual/coding.md), [mcp-api.md](api/mcp-api.md) | - | 1 | :construction: |
+| QC-031.07 | Suggest Codes from Transcript | [coding.md](user-manual/coding.md), [mcp-api.md](api/mcp-api.md) | - | 1 | :construction: |
+
 ### QC-032 Auto-Code
 
 | ID | Story | Doc Page | Screenshots | E2E | Status |

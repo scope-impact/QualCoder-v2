@@ -107,6 +107,23 @@ All suggestions require researcher approval.
 | `find_similar_content` | Find similar text | `search_text` |
 | `suggest_batch_coding` | Suggest code for multiple segments | `code_id`, `segments[]`, `rationale` |
 
+### AV Coding (QC-031)
+
+| Tool | Description | Required Params | Optional Params |
+|------|-------------|-----------------|-----------------|
+| `apply_av_code` | Apply a code to a time range in audio/video | `code_id`, `source_id`, `start_ms`, `end_ms` | `transcript`, `memo` |
+| `list_av_segments` | List all coded AV segments for a source | `source_id` | - |
+| `remove_av_segment` | Remove a coded AV segment by ID | `segment_id` | - |
+| `transcribe_media` | Get transcript for an audio/video source | `source_id` | - |
+| `detect_speakers` | Detect speakers in a transcript | `source_id` | - |
+| `suggest_codes_for_transcript` | Suggest codes based on keyword matching | `source_id` | - |
+
+**Time ranges** are specified in milliseconds. Overlapping time ranges with the same code on the same source are rejected.
+
+**Speaker detection** recognizes `UPPERCASE:`, `Title Case:`, and `[Bracket]` speaker label formats. Bracket-enclosed timestamps (e.g., `[00:30]`) are automatically stripped before detection.
+
+**Code suggestions** perform case-insensitive keyword matching between code names and transcript text, returning matching excerpts with character positions.
+
 ### Version Control (QC-048)
 
 | Tool | Description | Required Params | Optional Params |
@@ -182,6 +199,10 @@ curl -X POST http://localhost:8765/tools/list_codes \
 | `MERGE_SAME_CODE` | Cannot merge a code into itself |
 | `CASE_NOT_FOUND` | Invalid case_id |
 | `CASES_NOT_LISTED/NO_CONTEXT` | No project open (cases) |
+| `AV_SEGMENT_NOT_CODED/CODE_NOT_FOUND` | Code not found for AV coding |
+| `AV_SEGMENT_NOT_CODED/INVALID_TIME_RANGE` | End time must be after start time |
+| `AV_SEGMENT_NOT_CODED/OVERLAPPING_SEGMENT` | Same code already covers this time range |
+| `AV_SEGMENT_NOT_REMOVED/NOT_FOUND` | AV segment ID not found |
 | `TOOL_NOT_FOUND` | Unknown tool |
 | `UNKNOWN_FORMAT` | Unrecognized import/export format |
 | `EXPORT_FAILED` | Export operation failed (no codes, invalid path, etc.) |
