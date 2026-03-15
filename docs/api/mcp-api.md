@@ -128,6 +128,21 @@ All suggestions require researcher approval.
 
 **Import formats:** `code_list` (text file), `csv` (survey data), `refi_qda` (.qdpx), `rqda` (.rqda)
 
+### Case Management (QC-034)
+
+| Tool | Description | Required Params | Optional Params |
+|------|-------------|-----------------|-----------------|
+| `list_cases` | List all cases with summary info | - | - |
+| `get_case` | Get detailed case info with attributes and sources | `case_id` | - |
+| `suggest_case_groupings` | Suggest meaningful groupings by attribute patterns | - | `attribute_names[]`, `min_group_size` (default 2) |
+| `compare_cases` | Compare coding patterns across cases | `case_ids[]` (min 2) | `code_ids[]` |
+
+**Cases** organize data by participant, site, or other groupings. Each case can have typed attributes (text, number, date, boolean) and linked sources.
+
+**Groupings:** `suggest_case_groupings` analyzes shared attribute values to suggest groups. Filter with `attribute_names` to focus on specific attributes.
+
+**Comparison:** `compare_cases` identifies unique themes per case and common themes across all cases.
+
 ---
 
 ## Usage
@@ -165,6 +180,8 @@ curl -X POST http://localhost:8765/tools/list_codes \
 | `CATEGORY_NOT_FOUND` | Invalid category_id |
 | `DUPLICATE_NAME` | Code or category name already exists |
 | `MERGE_SAME_CODE` | Cannot merge a code into itself |
+| `CASE_NOT_FOUND` | Invalid case_id |
+| `CASES_NOT_LISTED/NO_CONTEXT` | No project open (cases) |
 | `TOOL_NOT_FOUND` | Unknown tool |
 | `UNKNOWN_FORMAT` | Unrecognized import/export format |
 | `EXPORT_FAILED` | Export operation failed (no codes, invalid path, etc.) |

@@ -140,6 +140,14 @@ compare_cases_tool = ToolDefinition(
 )
 
 
+ALL_CASE_TOOLS: dict[str, ToolDefinition] = {
+    "list_cases": list_cases_tool,
+    "get_case": get_case_tool,
+    "suggest_case_groupings": suggest_case_groupings_tool,
+    "compare_cases": compare_cases_tool,
+}
+
+
 # ============================================================
 # Tool Implementation
 # ============================================================

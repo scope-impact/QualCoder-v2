@@ -135,9 +135,9 @@ E2E column: number of `@allure.story` test classes covering that task.
 | QC-034.02 | Link Source to Case | [user-manual](user-manual/index.md) | - | 1 | :construction: |
 | QC-034.03 | Add Case Attributes | [user-manual](user-manual/index.md) | - | 1 | :construction: |
 | QC-034.04 | View Case Data | [user-manual](user-manual/index.md) | case-manager-empty.png, case-manager-list.png | 1 | :white_check_mark: |
-| QC-034.05 | List All Cases | - | - | 0 | :x: |
-| QC-034.06 | Suggest Case Groupings | - | - | 0 | :x: |
-| QC-034.07 | Compare Across Cases | - | - | 0 | :x: |
+| QC-034.05 | List All Cases | [mcp-api.md](api/mcp-api.md) | - | 3 | :construction: |
+| QC-034.06 | Suggest Case Groupings | [mcp-api.md](api/mcp-api.md) | - | 1 | :construction: |
+| QC-034.07 | Compare Across Cases | [mcp-api.md](api/mcp-api.md) | - | 0 | :construction: |
 | QC-034.08 | Case Attribute Detail Panel | [cases.md](user-manual/cases.md) | case-attribute-detail-expanded.png, case-attribute-typed-badges.png, case-attribute-multiple-expanded.png, case-attribute-filtered.png | 5 | :white_check_mark: |
 
 ### QC-039 Import Export Formats
@@ -389,10 +389,10 @@ QC-034 [~] Manage Cases                │  │ │  │
 ├── .02 [~] Link Source to Case        │  │ │  │
 ├── .03 [~] Add Case Attributes ·······│──│─│──│─╮
 ├── .04 [~] View Case Data             │  │ │  │ │
-├── .05 [~] List All Cases             │  │ │  │ │
+├── .05 [x] List All Cases             │  │ │  │ │
 ├── .06 [~] Suggest Case Groupings     │  │ │  │ │
 ├── .07 [~] Compare Across Cases       │  │ │  │ │
-└── .08 [ ] Case Attribute Detail Panel│  │ │  │ │
+└── .08 [x] Case Attribute Detail Panel│  │ │  │ │
       depends on: QC-034.03 ◄──────────│──│─│──│─╯
                                        │  │ │  │
 QC-035 [ ] Generate Reports            │  │ │  │
