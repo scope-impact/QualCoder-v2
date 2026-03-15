@@ -184,6 +184,55 @@ View all memos in the Memos Panel:
 > - Document your overlap rules
 > - Be consistent throughout
 
+## Coding Audio/Video Sources
+
+QualCoder supports coding time ranges in audio and video files. Instead of highlighting text, you mark start and end times on the media timeline and apply codes to those ranges.
+
+### AV Coding Workflow
+
+```mermaid
+graph LR
+    A[Play Media] --> B[Mark Time Range]
+    B --> C[Choose Code]
+    C --> D[AV Segment Created]
+    D --> E[Visible on Timeline]
+```
+
+![Media Player](images/media-player.png)
+
+*The media player for audio/video sources.*
+
+### Applying Codes to Time Ranges
+
+1. Open an audio or video source in the **Coding** screen
+2. Play the media or scrub to the desired start position
+3. Mark the start time
+4. Continue to the end position and mark the end time
+5. Select a code and apply it
+
+The coded segment stores:
+- **Time range** (start and end in milliseconds)
+- **Transcript excerpt** (if the source has a transcript)
+- **Memo** (optional notes about the segment)
+
+### Overlapping AV Segments
+
+The same code cannot be applied to overlapping time ranges on the same source. Different codes can overlap freely, allowing you to layer multiple codes on the same section of media.
+
+### Transcripts and Speaker Detection
+
+If your audio/video source has an associated transcript:
+
+- **View transcript** alongside the media player
+- **Detect speakers** automatically from common transcript formats (e.g., `INTERVIEWER: Hello` or `John Smith: Welcome`)
+- **Suggest codes** based on keyword matching between your codebook and the transcript
+
+> **Tip: Transcript Formats**
+> QualCoder recognizes speaker labels in these formats:
+> - `UPPERCASE NAME:` (e.g., `INTERVIEWER: Hello`)
+> - `Title Case Name:` (e.g., `John Smith: Hello`)
+> - `[Speaker Name]` (e.g., `[Moderator] Hello`)
+
 ## Next Steps
 
 - [Use AI features](ai-features.md) to accelerate coding

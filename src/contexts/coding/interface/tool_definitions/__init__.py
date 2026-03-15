@@ -1,6 +1,7 @@
 """MCP Tool Definitions organized by feature area."""
 
 from .auto_coding_tools import AUTO_CODING_TOOLS
+from .av_tools import AV_TOOLS
 from .base import ToolDefinition, ToolParameter
 from .batch_tools import BATCH_TOOLS
 from .category_tools import CATEGORY_TOOLS
@@ -25,6 +26,7 @@ ALL_TOOLS: dict[str, ToolDefinition] = _build_tool_dict(
     AUTO_CODING_TOOLS,
     BATCH_TOOLS,
     CATEGORY_TOOLS,
+    AV_TOOLS,
 )
 
 __all__ = [

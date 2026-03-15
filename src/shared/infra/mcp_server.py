@@ -73,6 +73,7 @@ class MCPServerManager:
         self._running = False
         self._stop_event: Any = None  # asyncio.Event, created in serve_async
         self._coding_tools: Any = None  # Cached CodingTools instance
+        self._case_tools: Any = None  # Cached CaseTools instance
         self._runner: Any = None  # aiohttp AppRunner for cleanup
 
         # Debug mode: explicit param > MCP_DEBUG > QUALCODER_DEV > default False
@@ -393,6 +394,7 @@ class MCPServerManager:
 
     def _get_tool_schemas(self) -> list[dict]:
         """Get all tool schemas from all context tool classes."""
+        from src.contexts.cases.interface.mcp_tools import ALL_CASE_TOOLS
         from src.contexts.coding.interface.tool_definitions import ALL_TOOLS
         from src.contexts.folders.interface.mcp_tools import ALL_FOLDER_TOOLS
         from src.contexts.projects.interface.mcp_tools import ALL_PROJECT_TOOLS
@@ -419,6 +421,7 @@ class MCPServerManager:
             ALL_FOLDER_TOOLS,
             ALL_TOOLS,
             ALL_STORAGE_TOOLS,
+            ALL_CASE_TOOLS,
         ]:
             schemas.extend(t.to_schema() for t in tools_dict.values())
 
@@ -460,13 +463,15 @@ class MCPServerManager:
 
         Called directly on the main thread — no marshalling needed with qasync.
         """
+        from src.contexts.cases.interface.mcp_tools import ALL_CASE_TOOLS
         from src.contexts.coding.interface.tool_definitions import ALL_TOOLS
 
         if log is None:
             log = self._log
 
         result_tool_names = self._get_all_result_tool_names()
-        coding_tools = set(ALL_TOOLS.keys())
+        coding_tools = ALL_TOOLS
+        case_tools = ALL_CASE_TOOLS
         vcs_tools = self._get_vcs_tool_names()
 
         from src.shared.infra.metrics import (
@@ -501,6 +506,18 @@ class MCPServerManager:
                     coding_ctx = _CodingToolsContextWrapper(ctx=self._ctx)
                     self._coding_tools = CodingTools(ctx=coding_ctx)
                 result = self._coding_tools.execute(tool_name, arguments)
+
+            elif tool_name in case_tools:
+                from src.contexts.cases.interface.mcp_tools import CaseTools
+
+                if self._ctx.cases_context is None:
+                    self._case_tools = None
+                    log.warning("Tool %s called with no project open", tool_name)
+                    return {"success": False, "error": "No project open"}
+
+                if self._case_tools is None:
+                    self._case_tools = CaseTools(ctx=self._ctx)
+                result = self._case_tools.execute(tool_name, arguments)
 
             elif tool_name in vcs_tools:
                 from src.contexts.projects.interface.vcs_mcp_tools import (
@@ -627,6 +644,11 @@ class _CodingToolsContextWrapper:
     def segment_repo(self):
         cc = self._ctx.coding_context
         return cc.segment_repo if cc else None
+
+    @property
+    def av_segment_repo(self):
+        cc = self._ctx.coding_context
+        return cc.av_segment_repo if cc else None
 
     @property
     def event_bus(self):

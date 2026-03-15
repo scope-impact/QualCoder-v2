@@ -60,6 +60,16 @@ class ImportRefiQdaCommand:
 
 
 @dataclass(frozen=True)
+class ImportFirebaseCommand:
+    """Command to import Firebase Analytics BigQuery export (NDJSON).
+
+    Aggregates raw events per user into Case attributes.
+    """
+
+    source_path: str
+
+
+@dataclass(frozen=True)
 class ImportRqdaCommand:
     """Command to import an RQDA project (.rqda SQLite database)."""
 

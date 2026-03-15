@@ -25,7 +25,7 @@ Organisms in this module:
 
 from .case_manager_toolbar import CaseManagerToolbar
 from .case_summary_stats import CaseSummaryStats
-from .case_table import CaseTable
+from .case_table import CaseAttributeDetailPanel, CaseTable, format_attribute_value
 from .codes_panel import CodesPanel
 from .coding_toolbar import CodingToolbar
 from .details_panel import DetailsPanel
@@ -64,8 +64,10 @@ __all__ = [
     "EmptyState",
     # Case Manager organisms
     "CaseTable",
+    "CaseAttributeDetailPanel",
     "CaseManagerToolbar",
     "CaseSummaryStats",
+    "format_attribute_value",
     # Folder organization
     "FolderNode",
     "FolderTree",

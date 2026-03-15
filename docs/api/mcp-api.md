@@ -107,6 +107,23 @@ All suggestions require researcher approval.
 | `find_similar_content` | Find similar text | `search_text` |
 | `suggest_batch_coding` | Suggest code for multiple segments | `code_id`, `segments[]`, `rationale` |
 
+### AV Coding (QC-031)
+
+| Tool | Description | Required Params | Optional Params |
+|------|-------------|-----------------|-----------------|
+| `apply_av_code` | Apply a code to a time range in audio/video | `code_id`, `source_id`, `start_ms`, `end_ms` | `transcript`, `memo` |
+| `list_av_segments` | List all coded AV segments for a source | `source_id` | - |
+| `remove_av_segment` | Remove a coded AV segment by ID | `segment_id` | - |
+| `transcribe_media` | Get transcript for an audio/video source | `source_id` | - |
+| `detect_speakers` | Detect speakers in a transcript | `source_id` | - |
+| `suggest_codes_for_transcript` | Suggest codes based on keyword matching | `source_id` | - |
+
+**Time ranges** are specified in milliseconds. Overlapping time ranges with the same code on the same source are rejected.
+
+**Speaker detection** recognizes `UPPERCASE:`, `Title Case:`, and `[Bracket]` speaker label formats. Bracket-enclosed timestamps (e.g., `[00:30]`) are automatically stripped before detection.
+
+**Code suggestions** perform case-insensitive keyword matching between code names and transcript text, returning matching excerpts with character positions.
+
 ### Version Control (QC-048)
 
 | Tool | Description | Required Params | Optional Params |
@@ -116,17 +133,35 @@ All suggestions require researcher approval.
 | `view_diff` | View differences between snapshots | `from_ref`, `to_ref` | - |
 | `restore_snapshot` | **Destructive:** Restore to a previous snapshot | `ref` | - |
 
-### Exchange / Import-Export (QC-039)
+### Exchange / Import-Export (QC-039, QC-051)
 
 | Tool | Description | Required Params | Optional Params |
 |------|-------------|-----------------|-----------------|
 | `suggest_export_format` | Recommend export format for a use case | `use_case` | - |
 | `export_data` | Export project data in a given format | `format`, `output_path` | `include_memos` (codebook only, default true) |
-| `import_data` | Import data from a file | `format`, `source_path` | `name_column` (CSV only) |
+| `import_data` | Import data from a file | `format`, `source_path` | `name_column` (CSV and firebase_csv only) |
+| `import_firebase` | Import Firebase Analytics BigQuery NDJSON as cases | `source_path` | - |
 
 **Export formats:** `codebook` (plain text), `html` (coded text with highlights), `refi_qda` (REFI-QDA .qdpx)
 
-**Import formats:** `code_list` (text file), `csv` (survey data), `refi_qda` (.qdpx), `rqda` (.rqda)
+**Import formats:** `code_list` (text file), `csv` (survey data), `firebase_csv` (pre-aggregated Firebase CSV), `firebase_json` (raw NDJSON, delegates to `import_firebase`), `refi_qda` (.qdpx), `rqda` (.rqda)
+
+**Firebase import:** `import_firebase` parses raw BigQuery NDJSON, aggregates events per `user_pseudo_id`, and creates/merges cases with attributes (`event_count`, `session_count`, `first_event`, `last_event`, `top_event`, plus per-event-name counts). See [Firebase Import](../user-manual/firebase-import.md) for details.
+
+### Case Management (QC-034)
+
+| Tool | Description | Required Params | Optional Params |
+|------|-------------|-----------------|-----------------|
+| `list_cases` | List all cases with summary info | - | - |
+| `get_case` | Get detailed case info with attributes and sources | `case_id` | - |
+| `suggest_case_groupings` | Suggest meaningful groupings by attribute patterns | - | `attribute_names[]`, `min_group_size` (default 2) |
+| `compare_cases` | Compare coding patterns across cases | `case_ids[]` (min 2) | `code_ids[]` |
+
+**Cases** organize data by participant, site, or other groupings. Each case can have typed attributes (text, number, date, boolean) and linked sources.
+
+**Groupings:** `suggest_case_groupings` analyzes shared attribute values to suggest groups. Filter with `attribute_names` to focus on specific attributes.
+
+**Comparison:** `compare_cases` identifies unique themes per case and common themes across all cases.
 
 ---
 
@@ -165,9 +200,17 @@ curl -X POST http://localhost:8765/tools/list_codes \
 | `CATEGORY_NOT_FOUND` | Invalid category_id |
 | `DUPLICATE_NAME` | Code or category name already exists |
 | `MERGE_SAME_CODE` | Cannot merge a code into itself |
+| `CASE_NOT_FOUND` | Invalid case_id |
+| `CASES_NOT_LISTED/NO_CONTEXT` | No project open (cases) |
+| `AV_SEGMENT_NOT_CODED/CODE_NOT_FOUND` | Code not found for AV coding |
+| `AV_SEGMENT_NOT_CODED/INVALID_TIME_RANGE` | End time must be after start time |
+| `AV_SEGMENT_NOT_CODED/OVERLAPPING_SEGMENT` | Same code already covers this time range |
+| `AV_SEGMENT_NOT_REMOVED/NOT_FOUND` | AV segment ID not found |
 | `TOOL_NOT_FOUND` | Unknown tool |
 | `UNKNOWN_FORMAT` | Unrecognized import/export format |
 | `EXPORT_FAILED` | Export operation failed (no codes, invalid path, etc.) |
 | `IMPORT_FAILED` | Import operation failed (empty file, parse error, etc.) |
+| `FIREBASE_NOT_IMPORTED/FILE_NOT_FOUND` | Firebase NDJSON file not found |
+| `FIREBASE_NOT_IMPORTED/NO_PROFILES` | No valid user profiles in Firebase export |
 | `HANDLER_NOT_FOUND` | No handler registered for tool |
 | `TOOL_EXECUTION_ERROR` | Unexpected error during tool execution |

@@ -389,6 +389,39 @@ class CaseManagerViewModel(QObject):
         return [self._case_to_dto(c) for c in matching]
 
     # =========================================================================
+    # Attribute Filtering (QC-034.08 AC #3)
+    # =========================================================================
+
+    def filter_by_attribute(
+        self,
+        attr_name: str,
+        attr_value: str | int | float | bool | None = None,
+    ) -> list[CaseDTO]:
+        """Filter cases by attribute name and optionally value.
+
+        If only attr_name is given, returns cases that have that attribute.
+        If attr_value is also given, returns cases where the attribute matches.
+        """
+        result: list[CaseDTO] = []
+        for case in self._case_repo.get_all():
+            for attr in case.attributes:
+                if attr.name == attr_name and (
+                    attr_value is None or attr.value == attr_value
+                ):
+                    result.append(self._case_to_dto(case))
+                    break
+        return result
+
+    def get_unique_attribute_values(self, attr_name: str) -> list[str]:
+        """Get all unique values for a given attribute name across all cases."""
+        values: set[str] = set()
+        for case in self._case_repo.get_all():
+            for attr in case.attributes:
+                if attr.name == attr_name and attr.value is not None:
+                    values.add(str(attr.value))
+        return sorted(values)
+
+    # =========================================================================
     # Private Helpers
     # =========================================================================
 

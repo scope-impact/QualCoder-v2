@@ -330,6 +330,19 @@ def cases_context(case_repo):
 
 
 @pytest.fixture
+def signal_bridge(event_bus):
+    """Create and start CasesSignalBridge for reactive UI updates."""
+    from src.contexts.cases.interface.signal_bridge import CasesSignalBridge
+
+    CasesSignalBridge.clear_instance()
+    bridge = CasesSignalBridge.instance(event_bus)
+    bridge.start()
+    yield bridge
+    bridge.stop()
+    CasesSignalBridge.clear_instance()
+
+
+@pytest.fixture
 def coding_context_bundle(code_repo, segment_repo):
     """Create a real coding context bundle."""
     from src.shared.infra.app_context import CodingContext
@@ -338,6 +351,7 @@ def coding_context_bundle(code_repo, segment_repo):
         code_repo=code_repo,
         category_repo=None,  # Not needed for most tests
         segment_repo=segment_repo,
+        av_segment_repo=None,  # Created by individual tests if needed
     )
 
 
@@ -579,6 +593,25 @@ def coding_screen_ready(seeded_app):
 # =============================================================================
 # Exchange Test Helpers (shared across import/export E2E tests)
 # =============================================================================
+
+
+@pytest.fixture
+def exchange_tools(
+    code_repo, category_repo, segment_repo, source_repo, case_repo, event_bus
+):
+    """Create ExchangeTools wired through ExchangeCoordinator."""
+    from src.contexts.exchange.interface.mcp_tools import ExchangeTools
+    from src.contexts.exchange.presentation.coordinator import ExchangeCoordinator
+
+    coordinator = ExchangeCoordinator(
+        code_repo=code_repo,
+        category_repo=category_repo,
+        segment_repo=segment_repo,
+        source_repo=source_repo,
+        case_repo=case_repo,
+        event_bus=event_bus,
+    )
+    return ExchangeTools(coordinator=coordinator)
 
 
 @pytest.fixture

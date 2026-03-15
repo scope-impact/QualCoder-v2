@@ -16,6 +16,7 @@ from src.contexts.exchange.core.commands import (
     ExportCodedHTMLCommand,
     ExportRefiQdaCommand,
     ImportCodeListCommand,
+    ImportFirebaseCommand,
     ImportRefiQdaCommand,
     ImportRqdaCommand,
     ImportSurveyCSVCommand,
@@ -72,7 +73,7 @@ EXCHANGE_TOOLS = {
             ToolParameter(
                 name="format",
                 type="string",
-                description="Import format: code_list, csv, refi_qda, rqda",
+                description="Import format: code_list, csv, firebase_csv, firebase_json, refi_qda, rqda",
             ),
             ToolParameter(
                 name="source_path",
@@ -82,8 +83,23 @@ EXCHANGE_TOOLS = {
             ToolParameter(
                 name="name_column",
                 type="string",
-                description="Column to use as case name (CSV only)",
+                description="Column to use as case name (CSV and firebase_csv only)",
                 required=False,
+            ),
+        ),
+    ),
+    "import_firebase": ToolDefinition(
+        name="import_firebase",
+        description=(
+            "Import Firebase Analytics BigQuery export (NDJSON) as Case attributes. "
+            "Aggregates raw events per user into profiles with event_count, "
+            "session_count, top_event, and per-event-name counts."
+        ),
+        parameters=(
+            ToolParameter(
+                name="source_path",
+                type="string",
+                description="Path to the Firebase NDJSON export file",
             ),
         ),
     ),
@@ -134,6 +150,7 @@ class ExchangeTools:
             "suggest_export_format": self._handle_suggest_format,
             "export_data": self._handle_export,
             "import_data": self._handle_import,
+            "import_firebase": self._handle_import_firebase,
         }
 
     def get_tool_schemas(self) -> list[dict[str, Any]]:
@@ -229,7 +246,7 @@ class ExchangeTools:
             )
             return result.to_dict()
 
-        elif fmt == "csv":
+        elif fmt in ("csv", "firebase_csv"):
             result = self._coordinator.import_survey_csv(
                 ImportSurveyCSVCommand(
                     source_path=source_path,
@@ -237,6 +254,9 @@ class ExchangeTools:
                 ),
             )
             return result.to_dict()
+
+        elif fmt == "firebase_json":
+            return self._handle_import_firebase({"source_path": source_path})
 
         elif fmt == "refi_qda":
             result = self._coordinator.import_refi_qda(
@@ -253,5 +273,14 @@ class ExchangeTools:
         return OperationResult.fail(
             error=f"Unknown import format: {fmt}",
             error_code="UNKNOWN_FORMAT",
-            suggestions=("Use one of: code_list, csv, refi_qda, rqda",),
+            suggestions=(
+                "Use one of: code_list, csv, firebase_csv, firebase_json, refi_qda, rqda",
+            ),
         ).to_dict()
+
+    def _handle_import_firebase(self, args: dict) -> dict:
+        source_path = args.get("source_path", "")
+        result = self._coordinator.import_firebase(
+            ImportFirebaseCommand(source_path=source_path),
+        )
+        return result.to_dict()

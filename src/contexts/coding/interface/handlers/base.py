@@ -77,6 +77,11 @@ class HandlerContext:
         return self._coding_context.segment_repo if self._coding_context else None
 
     @property
+    def av_segment_repo(self):
+        cc = self._coding_context
+        return cc.av_segment_repo if cc and hasattr(cc, "av_segment_repo") else None
+
+    @property
     def event_bus(self) -> EventBus:
         return self._ctx.event_bus
 

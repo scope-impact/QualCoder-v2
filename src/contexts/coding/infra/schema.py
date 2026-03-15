@@ -85,6 +85,31 @@ cod_segment = Table(
     Index("idx_cod_segment_fid_cid", "fid", "cid"),
 )
 
+# cod_av_segment - Coded audio/video time range segments
+cod_av_segment = Table(
+    "cod_av_segment",
+    metadata,
+    Column("ctid", String(36), primary_key=True),
+    Column(
+        "cid",
+        String(36),
+        ForeignKey("cod_code.cid", ondelete="CASCADE"),
+        nullable=False,
+    ),
+    Column("fid", String(36), nullable=False),  # References src_source.id
+    Column("start_ms", Integer, nullable=False),
+    Column("end_ms", Integer, nullable=False),
+    Column("transcript", Text),  # Transcript excerpt for this range
+    Column("memo", Text),
+    Column("owner", String(100)),
+    Column("date", String(50)),
+    Column("important", Integer, default=0),
+    Column("source_name", String(255)),  # Denormalized for display
+    Index("idx_cod_av_segment_cid", "cid"),
+    Index("idx_cod_av_segment_fid", "fid"),
+    Index("idx_cod_av_segment_fid_cid", "fid", "cid"),
+)
+
 # Additional indexes
 Index("idx_cod_code_catid", cod_code.c.catid)
 Index("idx_cod_category_supercatid", cod_category.c.supercatid)

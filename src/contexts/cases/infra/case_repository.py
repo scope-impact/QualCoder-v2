@@ -7,7 +7,7 @@ Implements the repository for Case entities using the cas_* tables.
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import delete, func, select, update
@@ -357,9 +357,19 @@ class SQLiteCaseRepository:
             case AttributeType.TEXT:
                 value_text = str(attr.value) if attr.value else None
             case AttributeType.NUMBER:
-                value_number = int(attr.value) if attr.value else None
+                if attr.value:
+                    num = float(attr.value)
+                    value_number = int(num) if num == int(num) else num
+                else:
+                    value_number = None
             case AttributeType.DATE:
-                value_date = attr.value
+                if isinstance(attr.value, str):
+                    try:
+                        value_date = date.fromisoformat(attr.value)
+                    except ValueError:
+                        value_text = attr.value
+                else:
+                    value_date = attr.value
             case AttributeType.BOOLEAN:
                 value_text = str(attr.value).lower() if attr.value is not None else None
 
