@@ -405,10 +405,11 @@ class CaseManagerViewModel(QObject):
         result: list[CaseDTO] = []
         for case in self._case_repo.get_all():
             for attr in case.attributes:
-                if attr.name == attr_name:
-                    if attr_value is None or attr.value == attr_value:
-                        result.append(self._case_to_dto(case))
-                        break
+                if attr.name == attr_name and (
+                    attr_value is None or attr.value == attr_value
+                ):
+                    result.append(self._case_to_dto(case))
+                    break
         return result
 
     def get_unique_attribute_values(self, attr_name: str) -> list[str]:

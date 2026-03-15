@@ -58,7 +58,10 @@ class TestInferAttributeType:
         from src.contexts.cases.core.entities import AttributeType
         from src.contexts.exchange.infra.csv_parser import infer_attribute_type
 
-        assert infer_attribute_type(["true", "false", "True", "FALSE"]) == AttributeType.BOOLEAN
+        assert (
+            infer_attribute_type(["true", "false", "True", "FALSE"])
+            == AttributeType.BOOLEAN
+        )
 
     @allure.title("Mixed text values infer as TEXT")
     def test_mixed_text_infer_as_text(self):
@@ -113,7 +116,12 @@ class TestInferColumnTypes:
         result = CSVParseResult(
             headers=["name", "age", "active", "joined"],
             rows=[
-                {"name": "Alice", "age": "30", "active": "true", "joined": "2026-01-01"},
+                {
+                    "name": "Alice",
+                    "age": "30",
+                    "active": "true",
+                    "joined": "2026-01-01",
+                },
                 {"name": "Bob", "age": "25", "active": "false", "joined": "2026-02-15"},
             ],
             name_column="name",

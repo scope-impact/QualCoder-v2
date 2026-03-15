@@ -22,14 +22,12 @@ class TestCSVTypeInference:
     """AC #2 and #3: Import CSV with auto-detected attribute types."""
 
     @allure.title("AC #3: Import auto-detects NUMBER, DATE, BOOLEAN, TEXT types")
-    def test_import_csv_with_type_inference(
-        self, case_repo, event_bus, tmp_path
-    ):
+    def test_import_csv_with_type_inference(self, case_repo, event_bus, tmp_path):
         """CSV import should infer attribute types instead of defaulting to TEXT."""
-        from src.contexts.exchange.core.commands import ImportSurveyCSVCommand
         from src.contexts.exchange.core.commandHandlers.import_survey_csv import (
             import_survey_csv,
         )
+        from src.contexts.exchange.core.commands import ImportSurveyCSVCommand
 
         csv_path = tmp_path / "firebase_profiles.csv"
         csv_path.write_text(
@@ -73,19 +71,17 @@ class TestCaseMerge:
     """AC #5: Import merges with existing cases instead of creating duplicates."""
 
     @allure.title("AC #5: Import updates existing case attributes without duplicating")
-    def test_merge_updates_existing_case(
-        self, case_repo, event_bus, tmp_path
-    ):
+    def test_merge_updates_existing_case(self, case_repo, event_bus, tmp_path):
         """When a case with the same name exists, update its attributes."""
         from src.contexts.cases.core.entities import (
             AttributeType,
             Case,
             CaseAttribute,
         )
-        from src.contexts.exchange.core.commands import ImportSurveyCSVCommand
         from src.contexts.exchange.core.commandHandlers.import_survey_csv import (
             import_survey_csv,
         )
+        from src.contexts.exchange.core.commands import ImportSurveyCSVCommand
         from src.shared import CaseId
 
         # Pre-create a case with an existing attribute
@@ -143,19 +139,17 @@ class TestCaseMerge:
         assert tier_attr is not None
 
     @allure.title("AC #5: Merge overwrites existing attribute values")
-    def test_merge_overwrites_attribute_value(
-        self, case_repo, event_bus, tmp_path
-    ):
+    def test_merge_overwrites_attribute_value(self, case_repo, event_bus, tmp_path):
         """Importing over an existing attribute should update its value."""
         from src.contexts.cases.core.entities import (
             AttributeType,
             Case,
             CaseAttribute,
         )
-        from src.contexts.exchange.core.commands import ImportSurveyCSVCommand
         from src.contexts.exchange.core.commandHandlers.import_survey_csv import (
             import_survey_csv,
         )
+        from src.contexts.exchange.core.commands import ImportSurveyCSVCommand
         from src.shared import CaseId
 
         existing_case = Case(
@@ -168,10 +162,7 @@ class TestCaseMerge:
         case_repo.save(existing_case)
 
         csv_path = tmp_path / "profiles.csv"
-        csv_path.write_text(
-            "participant_id,sessions\n"
-            "user_001,12\n"
-        )
+        csv_path.write_text("participant_id,sessions\nuser_001,12\n")
 
         result = import_survey_csv(
             command=ImportSurveyCSVCommand(
@@ -194,19 +185,15 @@ class TestConfigurableIdColumn:
     """AC #4: Import maps configurable column to Case name."""
 
     @allure.title("AC #4: Custom name_column maps to Case name")
-    def test_custom_id_column(
-        self, case_repo, event_bus, tmp_path
-    ):
-        from src.contexts.exchange.core.commands import ImportSurveyCSVCommand
+    def test_custom_id_column(self, case_repo, event_bus, tmp_path):
         from src.contexts.exchange.core.commandHandlers.import_survey_csv import (
             import_survey_csv,
         )
+        from src.contexts.exchange.core.commands import ImportSurveyCSVCommand
 
         csv_path = tmp_path / "profiles.csv"
         csv_path.write_text(
-            "custom_id,sessions,tier\n"
-            "participant_A,10,power\n"
-            "participant_B,2,casual\n"
+            "custom_id,sessions,tier\nparticipant_A,10,power\nparticipant_B,2,casual\n"
         )
 
         result = import_survey_csv(
@@ -277,18 +264,16 @@ class TestImportEventCounts:
     """Import events should distinguish created vs updated cases."""
 
     @allure.title("Import event includes cases_updated count")
-    def test_import_event_has_updated_count(
-        self, case_repo, event_bus, tmp_path
-    ):
+    def test_import_event_has_updated_count(self, case_repo, event_bus, tmp_path):
         from src.contexts.cases.core.entities import (
             AttributeType,
             Case,
             CaseAttribute,
         )
-        from src.contexts.exchange.core.commands import ImportSurveyCSVCommand
         from src.contexts.exchange.core.commandHandlers.import_survey_csv import (
             import_survey_csv,
         )
+        from src.contexts.exchange.core.commands import ImportSurveyCSVCommand
         from src.shared import CaseId
 
         # Pre-create one case
@@ -302,11 +287,7 @@ class TestImportEventCounts:
         case_repo.save(existing)
 
         csv_path = tmp_path / "profiles.csv"
-        csv_path.write_text(
-            "participant_id,sessions\n"
-            "user_001,12\n"
-            "user_002,3\n"
-        )
+        csv_path.write_text("participant_id,sessions\nuser_001,12\nuser_002,3\n")
 
         result = import_survey_csv(
             command=ImportSurveyCSVCommand(

@@ -163,7 +163,9 @@ def case_manager_window(qapp, colors, seeded_viewmodel):
 class TestExpandCollapseRows:
     """E2E tests for expanding and collapsing case rows to show attributes."""
 
-    @allure.title("AC #1: Expanding a case row shows all attributes with names and values")
+    @allure.title(
+        "AC #1: Expanding a case row shows all attributes with names and values"
+    )
     def test_expand_case_row_shows_attributes(self, case_manager_window, qapp):
         """
         E2E: Clicking expand on a case with attributes shows the detail panel
@@ -333,7 +335,9 @@ class TestAttributeFormatting:
         assert "Yes" in label_texts
 
         attach_screenshot(screen, "typed_attributes_with_badges")
-        DocScreenshot.capture(detail_widget, "case-attribute-typed-badges", max_width=600)
+        DocScreenshot.capture(
+            detail_widget, "case-attribute-typed-badges", max_width=600
+        )
 
 
 @allure.story("QC-034.08 Case Attribute Detail Panel")

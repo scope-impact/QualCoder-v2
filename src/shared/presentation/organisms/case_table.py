@@ -46,7 +46,7 @@ def format_attribute_value(attr_type: str, value: object) -> str:
     if attr_type == "number":
         if isinstance(value, float) and not value.is_integer():
             return f"{value:,.2f}"
-        return f"{int(value):,}" if isinstance(value, (int, float)) else str(value)
+        return f"{int(value):,}" if isinstance(value, int | float) else str(value)
     if attr_type == "date":
         s = str(value)
         # Show date portion only if ISO format
@@ -396,7 +396,9 @@ class CaseTable(QFrame):
         self._table.setItem(row, self.COL_ATTRIBUTES, attrs_item)
 
         # Actions (expand + link + edit)
-        actions_widget = self._create_actions_widget(case.id, has_attributes=attr_count > 0)
+        actions_widget = self._create_actions_widget(
+            case.id, has_attributes=attr_count > 0
+        )
         self._table.setCellWidget(row, self.COL_ACTIONS, actions_widget)
 
     def _populate_detail_row(self, row: int, case: CaseDTO):
@@ -420,7 +422,9 @@ class CaseTable(QFrame):
         empty_item.setFlags(Qt.ItemFlag.NoItemFlags)
         self._table.setItem(row, self.COL_CHECKBOX, empty_item)
 
-    def _create_actions_widget(self, case_id: str, has_attributes: bool = False) -> QWidget:
+    def _create_actions_widget(
+        self, case_id: str, has_attributes: bool = False
+    ) -> QWidget:
         """Create action buttons for a row."""
         widget = QWidget()
         layout = QHBoxLayout(widget)
@@ -435,7 +439,9 @@ class CaseTable(QFrame):
             expand_btn.setIcon(
                 get_qicon(expand_icon, color=self._colors.text_secondary)
             )
-            expand_btn.setToolTip("Collapse attributes" if is_expanded else "Expand attributes")
+            expand_btn.setToolTip(
+                "Collapse attributes" if is_expanded else "Expand attributes"
+            )
             expand_btn.clicked.connect(lambda _, cid=case_id: self._toggle_expand(cid))
             layout.addWidget(expand_btn)
 
