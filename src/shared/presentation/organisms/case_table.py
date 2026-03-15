@@ -2,17 +2,25 @@
 Case Table Organism
 
 Data table for displaying and managing cases in a project.
-Supports selection, sorting, and row actions.
+Supports selection, sorting, row actions, and expandable attribute detail panels.
 
 Implements QC-034 presentation layer:
 - AC #1-4: Researcher can manage cases through UI
+
+Implements QC-034.08 Case Attribute Detail Panel:
+- AC #1: Expanding a case row shows all attributes with names and values
+- AC #2: Attributes display with appropriate formatting by type
+- AC #4: Attribute values are visible without opening a separate dialog
 """
+
+from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -27,7 +35,125 @@ from design_system import ColorPalette, get_colors
 from design_system.icons import Icon, get_qicon
 from design_system.tokens import RADIUS, SPACING, TYPOGRAPHY, hex_to_rgba
 
-from ..dto import CaseDTO
+from ..dto import CaseAttributeDTO, CaseDTO
+
+
+def format_attribute_value(attr_type: str, value: object) -> str:
+    """Format an attribute value based on its type for display."""
+    if value is None:
+        return "—"
+    if attr_type == "boolean":
+        return "Yes" if value else "No"
+    if attr_type == "number":
+        if isinstance(value, float) and not value.is_integer():
+            return f"{value:,.2f}"
+        return f"{int(value):,}" if isinstance(value, (int, float)) else str(value)
+    if attr_type == "date":
+        s = str(value)
+        # Show date portion only if ISO format
+        return s[:10] if len(s) >= 10 else s
+    return str(value)
+
+
+def _type_badge_color(attr_type: str, colors: ColorPalette) -> tuple[str, str]:
+    """Return (background, text) color for an attribute type badge."""
+    mapping = {
+        "text": (colors.info_light, colors.info),
+        "number": (colors.success_light, colors.success),
+        "boolean": (colors.warning_light, colors.warning),
+        "date": (colors.secondary_light, colors.secondary),
+    }
+    return mapping.get(attr_type, (colors.surface_light, colors.text_secondary))
+
+
+class CaseAttributeDetailPanel(QFrame):
+    """
+    Inline panel showing all attributes for a case.
+
+    Displays attributes in a grid: [Name] [Type Badge] [Value]
+    Designed to be embedded as a detail row inside CaseTable.
+
+    Implements QC-034.08:
+    - AC #1: Shows all attributes with names and values
+    - AC #2: Type-appropriate formatting (text, number, boolean, date)
+    - AC #4: Visible without opening a separate dialog
+    """
+
+    def __init__(
+        self,
+        attributes: list[CaseAttributeDTO],
+        colors: ColorPalette | None = None,
+        parent: QWidget | None = None,
+    ):
+        super().__init__(parent)
+        self._colors = colors or get_colors()
+        self._attributes = attributes
+        self._setup_ui()
+
+    def _setup_ui(self):
+        self.setStyleSheet(f"""
+            CaseAttributeDetailPanel {{
+                background-color: {hex_to_rgba(self._colors.primary, 0.03)};
+                border: none;
+                border-top: 1px solid {self._colors.border};
+            }}
+        """)
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(SPACING.xl + 40, SPACING.sm, SPACING.xl, SPACING.sm)
+        outer.setSpacing(0)
+
+        if not self._attributes:
+            empty = QLabel("No attributes defined")
+            empty.setStyleSheet(f"""
+                color: {self._colors.text_hint};
+                font-size: {TYPOGRAPHY.text_xs}px;
+                font-style: italic;
+            """)
+            outer.addWidget(empty)
+            return
+
+        grid = QGridLayout()
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(SPACING.lg)
+        grid.setVerticalSpacing(SPACING.xs)
+
+        for row_idx, attr in enumerate(self._attributes):
+            # Name
+            name_label = QLabel(attr.name)
+            name_label.setStyleSheet(f"""
+                color: {self._colors.text_secondary};
+                font-size: {TYPOGRAPHY.text_xs}px;
+                font-weight: {TYPOGRAPHY.weight_medium};
+            """)
+            grid.addWidget(name_label, row_idx, 0)
+
+            # Type badge
+            bg, fg = _type_badge_color(attr.attr_type, self._colors)
+            badge = QLabel(attr.attr_type)
+            badge.setFixedWidth(60)
+            badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            badge.setStyleSheet(f"""
+                background-color: {bg};
+                color: {fg};
+                font-size: {TYPOGRAPHY.text_xs - 1}px;
+                font-weight: {TYPOGRAPHY.weight_medium};
+                border-radius: {RADIUS.sm}px;
+                padding: 1px {SPACING.xs}px;
+            """)
+            grid.addWidget(badge, row_idx, 1)
+
+            # Value
+            formatted = format_attribute_value(attr.attr_type, attr.value)
+            value_label = QLabel(formatted)
+            value_label.setStyleSheet(f"""
+                color: {self._colors.text_primary};
+                font-size: {TYPOGRAPHY.text_xs}px;
+            """)
+            grid.addWidget(value_label, row_idx, 2)
+
+        grid.setColumnStretch(2, 1)
+        outer.addLayout(grid)
 
 
 class CaseTableRow(QWidget):
@@ -95,7 +221,7 @@ class CaseTableRow(QWidget):
 
 class CaseTable(QFrame):
     """
-    Data table for displaying cases.
+    Data table for displaying cases with expandable attribute detail panels.
 
     Signals:
         case_clicked: Emitted when a case row is clicked (case_id)
@@ -125,6 +251,10 @@ class CaseTable(QFrame):
         self._colors = colors or get_colors()
         self._cases: list[CaseDTO] = []
         self._selected_ids: set[str] = set()
+        # Track which case IDs are expanded (QC-034.08 AC #1)
+        self._expanded_ids: set[str] = set()
+        # Map case_id -> detail row index in table
+        self._detail_rows: dict[str, int] = {}
 
         self._setup_ui()
         self._connect_signals()
@@ -211,71 +341,118 @@ class CaseTable(QFrame):
         self._populate_table()
 
     def _populate_table(self):
-        """Populate table with case data."""
-        self._table.setRowCount(len(self._cases))
+        """Populate table with case data, inserting detail rows for expanded cases."""
+        self._detail_rows.clear()
 
-        for row, case in enumerate(self._cases):
-            self._table.setRowHeight(row, 60)
+        # Calculate total rows: each case = 1 row, expanded cases get +1 detail row
+        total_rows = len(self._cases)
+        for case in self._cases:
+            if case.id in self._expanded_ids:
+                total_rows += 1
 
-            # Checkbox
-            checkbox = QCheckBox()
-            checkbox.setStyleSheet(f"""
-                QCheckBox {{
-                    margin-left: {SPACING.md}px;
-                }}
-            """)
-            checkbox.stateChanged.connect(
-                lambda state, cid=case.id: self._on_checkbox_changed(cid, state)
-            )
-            checkbox_widget = QWidget()
-            checkbox_layout = QHBoxLayout(checkbox_widget)
-            checkbox_layout.setContentsMargins(0, 0, 0, 0)
-            checkbox_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            checkbox_layout.addWidget(checkbox)
-            self._table.setCellWidget(row, self.COL_CHECKBOX, checkbox_widget)
+        self._table.setRowCount(total_rows)
 
-            # Name with icon
-            name_widget = CaseTableRow(
-                name=case.name,
-                description=case.description,
-                colors=self._colors,
-            )
-            self._table.setCellWidget(row, self.COL_NAME, name_widget)
+        table_row = 0
+        for case in self._cases:
+            self._table.setRowHeight(table_row, 60)
+            self._populate_case_row(table_row, case)
+            table_row += 1
 
-            # Also set text for sorting/searching
-            name_item = QTableWidgetItem(case.name)
-            name_item.setData(Qt.ItemDataRole.UserRole, case.id)
-            self._table.setItem(row, self.COL_NAME, name_item)
+            # Insert detail row if expanded (QC-034.08 AC #1)
+            if case.id in self._expanded_ids:
+                self._detail_rows[case.id] = table_row
+                self._populate_detail_row(table_row, case)
+                table_row += 1
 
-            # Sources count
-            sources_item = QTableWidgetItem(str(case.source_count))
-            sources_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            self._table.setItem(row, self.COL_SOURCES, sources_item)
+    def _populate_case_row(self, row: int, case: CaseDTO):
+        """Populate a single case data row."""
+        # Checkbox
+        checkbox = QCheckBox()
+        checkbox.setStyleSheet(f"""
+            QCheckBox {{
+                margin-left: {SPACING.md}px;
+            }}
+        """)
+        checkbox.stateChanged.connect(
+            lambda state, cid=case.id: self._on_checkbox_changed(cid, state)
+        )
+        checkbox_widget = QWidget()
+        checkbox_layout = QHBoxLayout(checkbox_widget)
+        checkbox_layout.setContentsMargins(0, 0, 0, 0)
+        checkbox_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        checkbox_layout.addWidget(checkbox)
+        self._table.setCellWidget(row, self.COL_CHECKBOX, checkbox_widget)
 
-            # Attributes count
-            attrs_item = QTableWidgetItem(str(len(case.attributes)))
-            attrs_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            self._table.setItem(row, self.COL_ATTRIBUTES, attrs_item)
+        # Name with icon
+        name_widget = CaseTableRow(
+            name=case.name,
+            description=case.description,
+            colors=self._colors,
+        )
+        self._table.setCellWidget(row, self.COL_NAME, name_widget)
 
-            # Actions
-            actions_widget = self._create_actions_widget(case.id)
-            self._table.setCellWidget(row, self.COL_ACTIONS, actions_widget)
+        # Also set text for sorting/searching
+        name_item = QTableWidgetItem(case.name)
+        name_item.setData(Qt.ItemDataRole.UserRole, case.id)
+        self._table.setItem(row, self.COL_NAME, name_item)
 
-    def _create_actions_widget(self, case_id: str) -> QWidget:
+        # Sources count
+        sources_item = QTableWidgetItem(str(case.source_count))
+        sources_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._table.setItem(row, self.COL_SOURCES, sources_item)
+
+        # Attributes count — clickable expand/collapse indicator
+        attr_count = len(case.attributes)
+        is_expanded = case.id in self._expanded_ids
+        if attr_count > 0:
+            chevron = "▾" if is_expanded else "▸"
+            attrs_text = f"{chevron} {attr_count}"
+        else:
+            attrs_text = str(attr_count)
+        attrs_item = QTableWidgetItem(attrs_text)
+        attrs_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._table.setItem(row, self.COL_ATTRIBUTES, attrs_item)
+
+        # Actions (expand + link + edit)
+        actions_widget = self._create_actions_widget(case.id, has_attributes=attr_count > 0)
+        self._table.setCellWidget(row, self.COL_ACTIONS, actions_widget)
+
+    def _populate_detail_row(self, row: int, case: CaseDTO):
+        """Insert a detail row with the attribute panel spanning all columns."""
+        # Calculate height based on attribute count
+        attr_count = max(len(case.attributes), 1)
+        detail_height = SPACING.sm * 2 + attr_count * 22
+        self._table.setRowHeight(row, detail_height)
+
+        # Create the detail panel
+        panel = CaseAttributeDetailPanel(
+            attributes=case.attributes,
+            colors=self._colors,
+        )
+        # Span across all columns by placing in the Name column (stretches)
+        self._table.setCellWidget(row, self.COL_NAME, panel)
+        self._table.setSpan(row, self.COL_NAME, 1, 4)
+
+        # Make the checkbox cell empty for detail rows
+        empty_item = QTableWidgetItem("")
+        empty_item.setFlags(Qt.ItemFlag.NoItemFlags)
+        self._table.setItem(row, self.COL_CHECKBOX, empty_item)
+
+        # Mark this row so click handlers can identify it as a detail row
+        marker = QTableWidgetItem("")
+        marker.setData(Qt.ItemDataRole.UserRole, "__detail__")
+        self._table.setItem(row, self.COL_NAME, marker)
+        # Re-set the widget after setting the item
+        self._table.setCellWidget(row, self.COL_NAME, panel)
+
+    def _create_actions_widget(self, case_id: str, has_attributes: bool = False) -> QWidget:
         """Create action buttons for a row."""
         widget = QWidget()
         layout = QHBoxLayout(widget)
         layout.setContentsMargins(SPACING.xs, 0, SPACING.xs, 0)
         layout.setSpacing(SPACING.xs)
 
-        # Link source button
-        link_btn = QPushButton()
-        link_btn.setIcon(
-            get_qicon("mdi6.link-variant", color=self._colors.text_secondary)
-        )
-        link_btn.setToolTip("Link Source")
-        link_btn.setFixedSize(28, 28)
-        link_btn.setStyleSheet(f"""
+        btn_style = f"""
             QPushButton {{
                 background-color: transparent;
                 border: none;
@@ -284,7 +461,30 @@ class CaseTable(QFrame):
             QPushButton:hover {{
                 background-color: {self._colors.surface_light};
             }}
-        """)
+        """
+
+        # Expand/collapse button (QC-034.08 AC #1)
+        if has_attributes:
+            is_expanded = case_id in self._expanded_ids
+            expand_icon = "mdi6.chevron-up" if is_expanded else "mdi6.chevron-down"
+            expand_btn = QPushButton()
+            expand_btn.setIcon(
+                get_qicon(expand_icon, color=self._colors.text_secondary)
+            )
+            expand_btn.setToolTip("Collapse attributes" if is_expanded else "Expand attributes")
+            expand_btn.setFixedSize(28, 28)
+            expand_btn.setStyleSheet(btn_style)
+            expand_btn.clicked.connect(lambda _, cid=case_id: self._toggle_expand(cid))
+            layout.addWidget(expand_btn)
+
+        # Link source button
+        link_btn = QPushButton()
+        link_btn.setIcon(
+            get_qicon("mdi6.link-variant", color=self._colors.text_secondary)
+        )
+        link_btn.setToolTip("Link Source")
+        link_btn.setFixedSize(28, 28)
+        link_btn.setStyleSheet(btn_style)
         link_btn.clicked.connect(lambda: self.link_source.emit(case_id))
         layout.addWidget(link_btn)
 
@@ -295,31 +495,57 @@ class CaseTable(QFrame):
         )
         edit_btn.setToolTip("Edit Case")
         edit_btn.setFixedSize(28, 28)
-        edit_btn.setStyleSheet(f"""
-            QPushButton {{
-                background-color: transparent;
-                border: none;
-                border-radius: {RADIUS.sm}px;
-            }}
-            QPushButton:hover {{
-                background-color: {self._colors.surface_light};
-            }}
-        """)
+        edit_btn.setStyleSheet(btn_style)
         edit_btn.clicked.connect(lambda: self.edit_case.emit(case_id))
         layout.addWidget(edit_btn)
 
         layout.addStretch()
         return widget
 
-    def _on_cell_clicked(self, row: int, _col: int):
+    def _toggle_expand(self, case_id: str):
+        """Toggle the expanded state for a case row (QC-034.08 AC #1)."""
+        if case_id in self._expanded_ids:
+            self._expanded_ids.discard(case_id)
+        else:
+            self._expanded_ids.add(case_id)
+        self._populate_table()
+
+    def is_expanded(self, case_id: str) -> bool:
+        """Check if a case row is expanded."""
+        return case_id in self._expanded_ids
+
+    def _case_index_from_row(self, row: int) -> int | None:
+        """Map a table row back to the index in self._cases, skipping detail rows."""
+        table_row = 0
+        for idx, case in enumerate(self._cases):
+            if table_row == row:
+                return idx
+            table_row += 1
+            if case.id in self._expanded_ids:
+                if table_row == row:
+                    return None  # This is a detail row
+                table_row += 1
+        return None
+
+    def _on_cell_clicked(self, row: int, col: int):
         """Handle cell click."""
-        if row < len(self._cases):
-            self.case_clicked.emit(self._cases[row].id)
+        idx = self._case_index_from_row(row)
+        if idx is None:
+            return
+        case = self._cases[idx]
+
+        # Clicking the Attributes column toggles expand if case has attributes
+        if col == self.COL_ATTRIBUTES and case.attributes:
+            self._toggle_expand(case.id)
+            return
+
+        self.case_clicked.emit(case.id)
 
     def _on_cell_double_clicked(self, row: int, _col: int):
         """Handle cell double-click."""
-        if row < len(self._cases):
-            self.case_double_clicked.emit(self._cases[row].id)
+        idx = self._case_index_from_row(row)
+        if idx is not None:
+            self.case_double_clicked.emit(self._cases[idx].id)
 
     def _on_selection_changed(self):
         """Handle selection change."""
