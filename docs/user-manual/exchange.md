@@ -92,6 +92,10 @@ Import a project exported from another QDA tool in REFI-QDA format.
 
 Codes, categories, sources, and coded segments are imported. Existing data is preserved.
 
+### Import Firebase Analytics
+
+Import Firebase Analytics data exported from BigQuery as cases with behavioral attributes. See the dedicated **[Firebase Import](firebase-import.md)** guide for full details.
+
 ### Import RQDA Project (.rqda)
 
 Import a project from RQDA (R package for Qualitative Data Analysis).

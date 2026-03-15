@@ -186,8 +186,8 @@ E2E column: number of `@allure.story` test classes covering that task.
 | QC-047.06 | MCP Storage Tools | [storage-tools.md](api/storage-tools.md) | - | 1 | :white_check_mark: |
 | QC-047.07 | Settings Data Store Configuration | [data-store.md](user-manual/data-store.md) | - | 2 | :white_check_mark: |
 | QC-047.08 | Import from S3 Dialog | [data-store.md](user-manual/data-store.md) | import-from-s3-dialog.png | 2 | :white_check_mark: |
-| QC-047.10 | E2E Storage Workflow | - | - | 1 | :x: |
-| QC-047.11 | AppContext Storage Wiring | - | - | 1 | :x: |
+| QC-047.10 | E2E Storage Workflow | [data-store.md](user-manual/data-store.md) | - | 1 | :construction: |
+| QC-047.11 | AppContext Storage Wiring | [data-store.md](user-manual/data-store.md) | - | 1 | :construction: |
 
 ### QC-048 Version Control
 
@@ -200,16 +200,16 @@ E2E column: number of `@allure.story` test classes covering that task.
 | QC-048.05 | View Diff | [version-control.md](user-manual/version-control.md), [mcp-api.md](api/mcp-api.md) | version-history-screen.png | 5 | :white_check_mark: |
 | QC-048.06 | Diff Highlighting | [colors.md](api/tokens/colors.md) | - | 0 | :white_check_mark: |
 
-### QC-051 Replication Tests
+### QC-051 Firebase Analytics Import Pipeline
 
 | ID | Story | Doc Page | Screenshots | E2E | Status |
 |----|-------|----------|-------------|-----|--------|
-| QC-051.01 | Thematic Analysis Replication | - | - | 5 | :x: |
-| QC-051.02 | Sheffield / CSV Import | - | - | 6 | :x: |
-| QC-051.03 | ICPC Replication | - | - | 4 | :x: |
-| QC-051.04 | Configurable ID Column | - | - | 1 | :x: |
-| QC-051.05 | Case Merge Behavior | - | - | 1 | :x: |
-| QC-051.07 | MCP Tool import_firebase | - | - | 1 | :x: |
+| QC-051.01 | Thematic Analysis Replication | [firebase-import.md](user-manual/firebase-import.md), [mcp-api.md](api/mcp-api.md) | - | 5 | :construction: |
+| QC-051.02 | Sheffield / CSV Import | [firebase-import.md](user-manual/firebase-import.md), [mcp-api.md](api/mcp-api.md) | - | 6 | :construction: |
+| QC-051.03 | ICPC Replication | [firebase-import.md](user-manual/firebase-import.md), [mcp-api.md](api/mcp-api.md) | - | 4 | :construction: |
+| QC-051.04 | Configurable ID Column | [firebase-import.md](user-manual/firebase-import.md), [mcp-api.md](api/mcp-api.md) | - | 1 | :construction: |
+| QC-051.05 | Case Merge Behavior | [firebase-import.md](user-manual/firebase-import.md) | - | 1 | :construction: |
+| QC-051.07 | MCP Tool import_firebase | [firebase-import.md](user-manual/firebase-import.md), [mcp-api.md](api/mcp-api.md) | - | 1 | :construction: |
 
 ### QC-054 Thread-Safe Infrastructure
 
@@ -488,10 +488,10 @@ QC-054 [x] Thread-Safe AI/Human Collab         │
 QC-050 [x] Remove Convex Sync
   │
   ▼
-QC-047 [ ] S3 Data Store + DVC
+QC-047 [x] S3 Data Store + DVC
   │
   ▼
-QC-051 [ ] Firebase Analytics Import Pipeline
+QC-051 [x] Firebase Analytics Import Pipeline
 
 
 ═══ CRITICAL PATH (longest chain) ═══════════════════

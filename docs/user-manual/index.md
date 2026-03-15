@@ -27,9 +27,11 @@ QualCoder is a free, open-source qualitative data analysis tool that helps resea
 
 5. **[Manage Cases](cases.md)** — Organize participants, sites, and their attributes.
 
-6. **[Version Control](version-control.md)** — View history, compare changes, and restore previous states.
+6. **[Firebase Import](firebase-import.md)** — Import Firebase Analytics data as case attributes.
 
-7. **[Observability](observability.md)** — Configure logging levels, file logging, and telemetry metrics.
+7. **[Version Control](version-control.md)** — View history, compare changes, and restore previous states.
+
+8. **[Observability](observability.md)** — Configure logging levels, file logging, and telemetry metrics.
 
 ## Features Overview
 

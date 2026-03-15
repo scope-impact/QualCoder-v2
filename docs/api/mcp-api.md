@@ -133,17 +133,20 @@ All suggestions require researcher approval.
 | `view_diff` | View differences between snapshots | `from_ref`, `to_ref` | - |
 | `restore_snapshot` | **Destructive:** Restore to a previous snapshot | `ref` | - |
 
-### Exchange / Import-Export (QC-039)
+### Exchange / Import-Export (QC-039, QC-051)
 
 | Tool | Description | Required Params | Optional Params |
 |------|-------------|-----------------|-----------------|
 | `suggest_export_format` | Recommend export format for a use case | `use_case` | - |
 | `export_data` | Export project data in a given format | `format`, `output_path` | `include_memos` (codebook only, default true) |
-| `import_data` | Import data from a file | `format`, `source_path` | `name_column` (CSV only) |
+| `import_data` | Import data from a file | `format`, `source_path` | `name_column` (CSV and firebase_csv only) |
+| `import_firebase` | Import Firebase Analytics BigQuery NDJSON as cases | `source_path` | - |
 
 **Export formats:** `codebook` (plain text), `html` (coded text with highlights), `refi_qda` (REFI-QDA .qdpx)
 
-**Import formats:** `code_list` (text file), `csv` (survey data), `refi_qda` (.qdpx), `rqda` (.rqda)
+**Import formats:** `code_list` (text file), `csv` (survey data), `firebase_csv` (pre-aggregated Firebase CSV), `firebase_json` (raw NDJSON, delegates to `import_firebase`), `refi_qda` (.qdpx), `rqda` (.rqda)
+
+**Firebase import:** `import_firebase` parses raw BigQuery NDJSON, aggregates events per `user_pseudo_id`, and creates/merges cases with attributes (`event_count`, `session_count`, `first_event`, `last_event`, `top_event`, plus per-event-name counts). See [Firebase Import](../user-manual/firebase-import.md) for details.
 
 ### Case Management (QC-034)
 
@@ -207,5 +210,7 @@ curl -X POST http://localhost:8765/tools/list_codes \
 | `UNKNOWN_FORMAT` | Unrecognized import/export format |
 | `EXPORT_FAILED` | Export operation failed (no codes, invalid path, etc.) |
 | `IMPORT_FAILED` | Import operation failed (empty file, parse error, etc.) |
+| `FIREBASE_NOT_IMPORTED/FILE_NOT_FOUND` | Firebase NDJSON file not found |
+| `FIREBASE_NOT_IMPORTED/NO_PROFILES` | No valid user profiles in Firebase export |
 | `HANDLER_NOT_FOUND` | No handler registered for tool |
 | `TOOL_EXECUTION_ERROR` | Unexpected error during tool execution |
