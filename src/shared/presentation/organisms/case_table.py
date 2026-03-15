@@ -372,9 +372,10 @@ class CaseTable(QFrame):
         )
         self._table.setCellWidget(row, self.COL_NAME, name_widget)
 
-        # Also set text for sorting/searching
-        name_item = QTableWidgetItem(case.name)
+        # Store case ID for lookup (no display text — the cell widget handles rendering)
+        name_item = QTableWidgetItem()
         name_item.setData(Qt.ItemDataRole.UserRole, case.id)
+        name_item.setData(Qt.ItemDataRole.DisplayRole, None)
         self._table.setItem(row, self.COL_NAME, name_item)
 
         # Sources count
