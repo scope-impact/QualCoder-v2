@@ -101,6 +101,41 @@ class SurveyCSVImported(DomainEvent):
 
 
 @dataclass(frozen=True)
+class FirebaseImported(DomainEvent):
+    """Firebase Analytics data was imported as case attributes."""
+
+    event_type: ClassVar[str] = "exchange.firebase_imported"
+
+    source_path: str
+    cases_created: int
+    cases_updated: int
+    attributes_per_case: int
+    total_events_processed: int
+    skipped_lines: int
+
+    @classmethod
+    def create(
+        cls,
+        source_path: str,
+        cases_created: int,
+        cases_updated: int,
+        attributes_per_case: int,
+        total_events_processed: int,
+        skipped_lines: int = 0,
+    ) -> FirebaseImported:
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            source_path=source_path,
+            cases_created=cases_created,
+            cases_updated=cases_updated,
+            attributes_per_case=attributes_per_case,
+            total_events_processed=total_events_processed,
+            skipped_lines=skipped_lines,
+        )
+
+
+@dataclass(frozen=True)
 class CodedHTMLExported(DomainEvent):
     """Coded text was exported as HTML."""
 

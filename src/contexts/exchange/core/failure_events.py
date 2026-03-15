@@ -94,6 +94,27 @@ class ImportFailed(FailureEvent):
         )
 
     @classmethod
+    def firebase_file_not_found(cls, path: str) -> ImportFailed:
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            event_type="FIREBASE_NOT_IMPORTED/FILE_NOT_FOUND",
+            suggestions=(f"Check that the file exists: {path}",),
+        )
+
+    @classmethod
+    def firebase_no_profiles(cls) -> ImportFailed:
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            event_type="FIREBASE_NOT_IMPORTED/NO_PROFILES",
+            suggestions=(
+                "Ensure the NDJSON file contains events with user_id fields",
+                "Each line should be a JSON object with user_id and event_name",
+            ),
+        )
+
+    @classmethod
     def csv_file_not_found(cls, path: str) -> ImportFailed:
         return cls(
             event_id=cls._generate_id(),

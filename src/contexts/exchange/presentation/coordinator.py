@@ -16,6 +16,7 @@ from src.contexts.exchange.core.commands import (
     ExportCodedHTMLCommand,
     ExportRefiQdaCommand,
     ImportCodeListCommand,
+    ImportFirebaseCommand,
     ImportRefiQdaCommand,
     ImportRqdaCommand,
     ImportSurveyCSVCommand,
@@ -117,6 +118,19 @@ class ExchangeCoordinator:
             code_repo=self._code_repo,
             category_repo=self._category_repo,
             segment_repo=self._segment_repo,
+            event_bus=self._event_bus,
+            session=self._session,
+        )
+
+    def import_firebase(self, command: ImportFirebaseCommand) -> OperationResult:
+        """Import Firebase Analytics BigQuery export (NDJSON)."""
+        from src.contexts.exchange.core.commandHandlers.import_firebase import (
+            import_firebase,
+        )
+
+        return import_firebase(
+            command=command,
+            case_repo=self._case_repo,
             event_bus=self._event_bus,
             session=self._session,
         )
