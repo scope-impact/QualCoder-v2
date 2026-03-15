@@ -138,7 +138,7 @@ E2E column: number of `@allure.story` test classes covering that task.
 | QC-034.05 | List All Cases | - | - | 0 | :x: |
 | QC-034.06 | Suggest Case Groupings | - | - | 0 | :x: |
 | QC-034.07 | Compare Across Cases | - | - | 0 | :x: |
-| QC-034.08 | Case Attribute Detail Panel | - | - | 0 | :x: |
+| QC-034.08 | Case Attribute Detail Panel | [cases.md](user-manual/cases.md) | case-attribute-detail-expanded.png, case-attribute-typed-badges.png, case-attribute-multiple-expanded.png, case-attribute-filtered.png | 5 | :white_check_mark: |
 
 ### QC-039 Import Export Formats
 

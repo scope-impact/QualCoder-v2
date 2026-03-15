@@ -35,6 +35,7 @@ from src.shared.presentation.organisms.case_table import (
     format_attribute_value,
 )
 from src.tests.e2e.helpers import attach_screenshot
+from src.tests.e2e.utils.doc_screenshot import DocScreenshot
 
 pytestmark = [
     pytest.mark.e2e,
@@ -190,6 +191,7 @@ class TestExpandCollapseRows:
         assert isinstance(detail_widget, CaseAttributeDetailPanel)
 
         attach_screenshot(screen, "case_row_expanded_with_attributes")
+        DocScreenshot.capture(screen, "case-attribute-detail-expanded")
 
     @allure.title("AC #1: Collapsing an expanded row hides the detail panel")
     def test_collapse_expanded_row(self, case_manager_window, qapp):
@@ -230,6 +232,7 @@ class TestExpandCollapseRows:
         assert table._table.rowCount() == 5
 
         attach_screenshot(screen, "multiple_rows_expanded")
+        DocScreenshot.capture(screen, "case-attribute-multiple-expanded")
 
     @allure.title("AC #4: Case without attributes shows no expand button")
     def test_case_without_attributes_no_expand(self, case_manager_window, qapp):
@@ -330,6 +333,7 @@ class TestAttributeFormatting:
         assert "Yes" in label_texts
 
         attach_screenshot(screen, "typed_attributes_with_badges")
+        DocScreenshot.capture(screen, "case-attribute-typed-badges")
 
 
 @allure.story("QC-034.08 Case Attribute Detail Panel")
@@ -416,6 +420,7 @@ class TestAttributeFiltering:
         assert names == {"Participant Alpha", "Participant Beta"}
 
         attach_screenshot(screen, "filtered_by_has_attributes")
+        DocScreenshot.capture(screen, "case-attribute-filtered")
 
 
 @allure.story("QC-034.08 Case Attribute Detail Panel")

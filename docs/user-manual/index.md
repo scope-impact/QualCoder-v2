@@ -25,9 +25,11 @@ QualCoder is a free, open-source qualitative data analysis tool that helps resea
 
 4. **[Apply Codes](coding.md)** — Select text and apply codes to build your analysis.
 
-5. **[Version Control](version-control.md)** — View history, compare changes, and restore previous states.
+5. **[Manage Cases](cases.md)** — Organize participants, sites, and their attributes.
 
-6. **[Observability](observability.md)** — Configure logging levels, file logging, and telemetry metrics.
+6. **[Version Control](version-control.md)** — View history, compare changes, and restore previous states.
+
+7. **[Observability](observability.md)** — Configure logging levels, file logging, and telemetry metrics.
 
 ## Features Overview
 
