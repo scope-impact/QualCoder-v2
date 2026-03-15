@@ -21,7 +21,7 @@ from __future__ import annotations
 import json
 import logging
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 logger = logging.getLogger("qualcoder.exchange.infra")
 
@@ -36,7 +36,7 @@ class FirebaseProfile:
     first_event: str
     last_event: str
     top_event: str
-    event_counts: dict[str, int] = field(default_factory=dict)
+    event_counts: tuple[tuple[str, int], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -57,7 +57,8 @@ def parse_firebase_export(text: str) -> FirebaseParseResult:
     Returns:
         FirebaseParseResult with aggregated profiles.
     """
-    if not text.strip():
+    stripped = text.strip()
+    if not stripped:
         return FirebaseParseResult(profiles=[], total_events=0, skipped_lines=0)
 
     # Accumulate raw events per user
@@ -65,7 +66,7 @@ def parse_firebase_export(text: str) -> FirebaseParseResult:
     total_events = 0
     skipped_lines = 0
 
-    for line in text.strip().splitlines():
+    for line in stripped.splitlines():
         line = line.strip()
         if not line:
             continue
@@ -85,10 +86,10 @@ def parse_firebase_export(text: str) -> FirebaseParseResult:
         total_events += 1
 
     # Aggregate per user
-    profiles = []
-    for user_id, events in sorted(user_events.items()):
-        profile = _aggregate_user(user_id, events)
-        profiles.append(profile)
+    profiles = [
+        _aggregate_user(user_id, events)
+        for user_id, events in user_events.items()
+    ]
 
     return FirebaseParseResult(
         profiles=profiles,
@@ -136,16 +137,13 @@ def _extract_session_id(event: dict) -> str | None:
             ):
                 value = param.get("value", {})
                 if isinstance(value, dict):
-                    return str(
-                        value.get("int_value")
-                        or value.get("string_value")
-                        or ""
-                    )
-                return str(value) if value else None
+                    raw = value.get("int_value") or value.get("string_value")
+                else:
+                    raw = value
+                return str(raw) if raw else None
     elif isinstance(params, dict):
-        return str(
-            params.get("ga_session_id") or params.get("session_id") or ""
-        ) or None
+        raw = params.get("ga_session_id") or params.get("session_id")
+        return str(raw) if raw else None
 
     return None
 
@@ -169,21 +167,23 @@ def _aggregate_user(user_id: str, events: list[dict]) -> FirebaseProfile:
             session_ids.add(sid)
 
     name_counts = Counter(event_names)
-    top_event = name_counts.most_common(1)[0][0] if name_counts else "unknown"
+    ranked = name_counts.most_common()
+    top_event = ranked[0][0] if ranked else "unknown"
 
-    sorted_ts = sorted(timestamps) if timestamps else ["", ""]
+    first_event = min(timestamps) if timestamps else ""
+    last_event = max(timestamps) if timestamps else ""
 
-    # Build per-event-name count dict
-    event_count_dict = {
-        f"{name}_count": count for name, count in name_counts.most_common()
-    }
+    # Build per-event-name count tuples
+    event_counts = tuple(
+        (f"{name}_count", count) for name, count in ranked
+    )
 
     return FirebaseProfile(
         user_id=user_id,
         event_count=len(events),
         session_count=len(session_ids) if session_ids else 1,
-        first_event=sorted_ts[0],
-        last_event=sorted_ts[-1],
+        first_event=first_event,
+        last_event=last_event,
         top_event=top_event,
-        event_counts=event_count_dict,
+        event_counts=event_counts,
     )

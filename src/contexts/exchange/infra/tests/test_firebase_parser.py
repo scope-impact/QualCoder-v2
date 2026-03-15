@@ -44,8 +44,9 @@ class TestFirebaseParser:
         assert u001.top_event == "screen_view"
         assert u001.first_event == "2026-01-10T10:00:00"
         assert u001.last_event == "2026-01-12T14:00:00"
-        assert u001.event_counts["screen_view_count"] == 2
-        assert u001.event_counts["feature_used_count"] == 1
+        counts = dict(u001.event_counts)
+        assert counts["screen_view_count"] == 2
+        assert counts["feature_used_count"] == 1
 
         u002 = result.profiles[1]
         assert u002.user_id == "u002"

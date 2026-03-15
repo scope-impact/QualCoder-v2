@@ -88,29 +88,22 @@ EXCHANGE_TOOLS = {
             ),
         ),
     ),
+    "import_firebase": ToolDefinition(
+        name="import_firebase",
+        description=(
+            "Import Firebase Analytics BigQuery export (NDJSON) as Case attributes. "
+            "Aggregates raw events per user into profiles with event_count, "
+            "session_count, top_event, and per-event-name counts."
+        ),
+        parameters=(
+            ToolParameter(
+                name="source_path",
+                type="string",
+                description="Path to the Firebase NDJSON export file",
+            ),
+        ),
+    ),
 }
-
-EXCHANGE_TOOLS["import_firebase"] = ToolDefinition(
-    name="import_firebase",
-    description=(
-        "Import Firebase Analytics BigQuery export (NDJSON) as Case attributes. "
-        "Aggregates raw events per user into profiles with event_count, "
-        "session_count, top_event, and per-event-name counts."
-    ),
-    parameters=(
-        ToolParameter(
-            name="source_path",
-            type="string",
-            description="Path to the Firebase NDJSON export file",
-        ),
-        ToolParameter(
-            name="id_column",
-            type="string",
-            description="Field name for user ID (auto-detected if omitted)",
-            required=False,
-        ),
-    ),
-)
 
 FORMAT_SUGGESTIONS = {
     "share codebook": {
@@ -263,9 +256,7 @@ class ExchangeTools:
             return result.to_dict()
 
         elif fmt == "firebase_json":
-            return self._handle_import_firebase(
-                {"source_path": source_path, "id_column": args.get("id_column")}
-            )
+            return self._handle_import_firebase({"source_path": source_path})
 
         elif fmt == "refi_qda":
             result = self._coordinator.import_refi_qda(
@@ -288,9 +279,6 @@ class ExchangeTools:
     def _handle_import_firebase(self, args: dict) -> dict:
         source_path = args.get("source_path", "")
         result = self._coordinator.import_firebase(
-            ImportFirebaseCommand(
-                source_path=source_path,
-                id_column=args.get("id_column"),
-            ),
+            ImportFirebaseCommand(source_path=source_path),
         )
         return result.to_dict()

@@ -67,7 +67,6 @@ class ImportFirebaseCommand:
     """
 
     source_path: str
-    id_column: str | None = None  # Field name for user ID; auto-detected if None
 
 
 @dataclass(frozen=True)

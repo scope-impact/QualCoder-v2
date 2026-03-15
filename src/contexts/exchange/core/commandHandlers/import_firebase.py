@@ -74,11 +74,9 @@ def import_firebase(
 
     cases_created = 0
     cases_updated = 0
-    attr_count = 0
 
     for profile in parsed.profiles:
         attributes = _profile_to_attributes(profile)
-        attr_count = len(attributes)
 
         existing = case_repo.get_by_name(profile.user_id)
         if existing is not None:
@@ -94,6 +92,10 @@ def import_firebase(
             case_repo.save(case)
             event_bus.publish(CaseCreated.create(name=profile.user_id, case_id=case.id))
             cases_created += 1
+
+    # Base attributes (5) + per-event-name counts vary per profile;
+    # report the count from the first profile as representative.
+    attr_count = len(_profile_to_attributes(parsed.profiles[0]))
 
     event = FirebaseImported.create(
         source_path=command.source_path,
@@ -126,7 +128,7 @@ def _profile_to_attributes(profile: FirebaseProfile) -> list[CaseAttribute]:
         CaseAttribute(name="top_event", attr_type=AttributeType.TEXT, value=profile.top_event),
     ]
     # Add per-event-name counts
-    for name, count in profile.event_counts.items():
+    for name, count in profile.event_counts:
         attrs.append(
             CaseAttribute(name=name, attr_type=AttributeType.NUMBER, value=str(count))
         )
