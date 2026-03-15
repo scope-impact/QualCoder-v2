@@ -1,0 +1,1 @@
+ERROR    qualcoder.coding.core:apply_av_code.py:172 remove_av_segment failed: AV_SEGMENT_NOT_REMOVED/NOT_FOUND

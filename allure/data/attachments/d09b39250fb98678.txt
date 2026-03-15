@@ -1,0 +1,37 @@
+INFO     qualcoder.mcp:mcp_server.py:131 Server starting on port 18909 (debug=True, unified loop)
+INFO     qualcoder.mcp:mcp_server.py:227 Server ready at http://localhost:18909
+DEBUG    qualcoder.mcp:mcp_server.py:172 GET /tools
+DEBUG    qualcoder.mcp:mcp_server.py:179 GET /tools -> 200 (2.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Mental health impact", "color": "#D81B60", "memo": "Anxiety, burnout, emotional wellbeing"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (6.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (6.4ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/batch_apply_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: batch_apply_codes args={"operations": [{"code_id": "019cf2ac-275a-7770-9c73-5507e8e24cab", "source_id": "019cf2ac-274e-76a1-8f38-e3720fd158cc", "start_position": 297, "end_position": 347}, {"code_id": "019cf2ac-275a-7770-9c...
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool batch_apply_codes completed: success=True (6.8ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/batch_apply_codes -> 200 (7.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_segments_for_source
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_segments_for_source args={"source_id": "019cf2ac-274e-76a1-8f38-e3720fd158cc"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_segments_for_source completed: success=True (2.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_segments_for_source -> 200 (2.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_segments_for_source
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_segments_for_source args={"source_id": "019cf2ac-2750-7d31-a393-411eb211da6d"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_segments_for_source completed: success=True (0.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_segments_for_source -> 200 (1.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_segments_for_source
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_segments_for_source args={"source_id": "019cf2ac-2751-7271-a61f-f7076247e397"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_segments_for_source completed: success=True (0.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_segments_for_source -> 200 (1.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_segments_for_source
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_segments_for_source args={"source_id": "019cf2ac-2752-7921-9b87-b41452b55465"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_segments_for_source completed: success=True (0.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_segments_for_source -> 200 (1.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_segments_for_source
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_segments_for_source args={"source_id": "019cf2ac-2752-7921-9b87-b428437b1f9b"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_segments_for_source completed: success=True (0.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_segments_for_source -> 200 (1.2ms)
+INFO     qualcoder.mcp:mcp_server.py:150 Server stopping...
+ERROR    asyncio:base_events.py:1785 Task was destroyed but it is pending!
+task: <Task pending name='Task-160' coro=<MCPServerManager.serve_async() running at /home/runner/work/QualCoder-v2/QualCoder-v2/src/shared/infra/mcp_server.py:138> wait_for=<Future finished result=True>>
+ERROR    qualcoder.projects.core:auto_commit.py:61 auto_commit: skipped reason=NOT_INITIALIZED
+ERROR    src.contexts.projects.infra.version_control_listener:version_control_listener.py:163 VCS auto-commit failed: Version control not initialized [AUTO_COMMIT_SKIPPED/NOT_INITIALIZED]

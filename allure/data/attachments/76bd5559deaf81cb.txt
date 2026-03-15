@@ -1,0 +1,25 @@
+INFO     qualcoder.mcp:mcp_server.py:131 Server starting on port 18912 (debug=True, unified loop)
+INFO     qualcoder.mcp:mcp_server.py:227 Server ready at http://localhost:18912
+DEBUG    qualcoder.mcp:mcp_server.py:172 GET /tools
+DEBUG    qualcoder.mcp:mcp_server.py:179 GET /tools -> 200 (2.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "my analysis are much more craft", "color": "#FFB74D", "memo": "In vivo: Ana describing her analytical approach as craft rather than mechanical process"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (6.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (6.4ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/batch_apply_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: batch_apply_codes args={"operations": [{"code_id": "019cf2ab-9ac2-7ef0-8bd6-5901d38d2c0e", "source_id": "019cf2ab-9ab6-79a3-bfe2-defaa3ec17be", "start_position": 3790, "end_position": 3821}]}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool batch_apply_codes completed: success=True (3.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/batch_apply_codes -> 200 (4.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "they do come first", "color": "#EF9A9A", "memo": "In vivo: David on prioritizing participants over open data"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (3.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/batch_apply_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: batch_apply_codes args={"operations": [{"code_id": "019cf2ab-9acd-7940-a0bb-43414bf96df5", "source_id": "019cf2ab-9ab8-7b10-b556-16e5b4b1b8e4", "start_position": 5470, "end_position": 5483}]}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool batch_apply_codes completed: success=True (2.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/batch_apply_codes -> 200 (3.0ms)
+INFO     qualcoder.mcp:mcp_server.py:150 Server stopping...
+ERROR    asyncio:base_events.py:1785 Task was destroyed but it is pending!
+task: <Task pending name='Task-186' coro=<MCPServerManager.serve_async() running at /home/runner/work/QualCoder-v2/QualCoder-v2/src/shared/infra/mcp_server.py:138> wait_for=<Future finished result=True>>
+ERROR    qualcoder.projects.core:auto_commit.py:61 auto_commit: skipped reason=NOT_INITIALIZED
+ERROR    src.contexts.projects.infra.version_control_listener:version_control_listener.py:163 VCS auto-commit failed: Version control not initialized [AUTO_COMMIT_SKIPPED/NOT_INITIALIZED]

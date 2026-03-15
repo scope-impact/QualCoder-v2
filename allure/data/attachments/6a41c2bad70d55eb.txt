@@ -1,0 +1,2 @@
+ERROR    qualcoder.coding.core:create_code.py:88 create_code failed: CODE_NOT_CREATED/DUPLICATE_NAME
+WARNING  src.shared.infra.app_context.context:context.py:140 AppContext.stop() called but not started

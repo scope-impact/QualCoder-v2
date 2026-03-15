@@ -1,0 +1,39 @@
+INFO     qualcoder.mcp:mcp_server.py:131 Server starting on port 18706 (debug=True, unified loop)
+INFO     qualcoder.mcp:mcp_server.py:227 Server ready at http://localhost:18706
+DEBUG    qualcoder.mcp:mcp_server.py:172 GET /tools
+DEBUG    qualcoder.mcp:mcp_server.py:179 GET /tools -> 200 (1.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Anxiety", "color": "#FF0000"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (6.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (6.4ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Stress", "color": "#FF5500"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (3.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (4.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Resilience", "color": "#00FF00"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (3.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (3.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/batch_apply_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: batch_apply_codes args={"operations": [{"code_id": "019cf2ab-8d7e-7343-abe5-748e84bf721e", "source_id": "019cf2ab-8d8d-7702-b47b-98db84b29b60", "start_position": 0, "end_position": 30}]}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool batch_apply_codes completed: success=True (5.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/batch_apply_codes -> 200 (5.8ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/delete_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: delete_code args={"code_id": "019cf2ab-8d8a-7b10-aa4b-5c67dffadcde"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool delete_code completed: success=True (3.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/delete_code -> 200 (3.8ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/delete_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: delete_code args={"code_id": "019cf2ab-8d7e-7343-abe5-748e84bf721e", "delete_segments": true}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool delete_code completed: success=True (4.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/delete_code -> 200 (5.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/delete_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: delete_code args={}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool delete_code completed: success=False (0.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/delete_code -> 200 (0.6ms)
+INFO     qualcoder.mcp:mcp_server.py:150 Server stopping...
+ERROR    asyncio:base_events.py:1785 Task was destroyed but it is pending!
+task: <Task pending name='Task-112' coro=<MCPServerManager.serve_async() running at /home/runner/work/QualCoder-v2/QualCoder-v2/src/shared/infra/mcp_server.py:138>>
+ERROR    asyncio:base_events.py:1785 Task was destroyed but it is pending!
+task: <Task pending name='Task-117' coro=<RequestHandler.start() running at /home/runner/work/QualCoder-v2/QualCoder-v2/.venv/lib/python3.11/site-packages/aiohttp/web_protocol.py:565> wait_for=<Future cancelled> cb=[Server.connection_lost.<locals>.<lambda>() at /home/runner/work/QualCoder-v2/QualCoder-v2/.venv/lib/python3.11/site-packages/aiohttp/web_server.py:50]>
+ERROR    qualcoder.projects.core:auto_commit.py:61 auto_commit: skipped reason=NOT_INITIALIZED
+ERROR    src.contexts.projects.infra.version_control_listener:version_control_listener.py:163 VCS auto-commit failed: Version control not initialized [AUTO_COMMIT_SKIPPED/NOT_INITIALIZED]

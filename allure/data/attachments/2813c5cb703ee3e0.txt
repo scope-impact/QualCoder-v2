@@ -1,0 +1,10 @@
+Total: 0.053s for 5 files
+Average: 10.7ms per file
+Max: 15.7ms single file
+
+Per-file breakdown:
+  interview_000.docx: 8.7ms (ok)
+  interview_001.docx: 7.9ms (ok)
+  interview_002.docx: 10.5ms (ok)
+  interview_003.docx: 10.5ms (ok)
+  interview_004.docx: 15.7ms (ok)

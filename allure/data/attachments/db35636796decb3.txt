@@ -1,0 +1,1 @@
+ERROR    qualcoder.coding.core:apply_av_code.py:112 apply_av_code failed: AV_SEGMENT_NOT_CODED/OVERLAPPING_SEGMENT

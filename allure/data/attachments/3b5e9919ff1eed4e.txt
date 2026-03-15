@@ -1,0 +1,81 @@
+INFO     qualcoder.mcp:mcp_server.py:131 Server starting on port 18550 (debug=True, unified loop)
+INFO     qualcoder.mcp:mcp_server.py:227 Server ready at http://localhost:18550
+DEBUG    qualcoder.mcp:mcp_server.py:172 GET /tools
+DEBUG    qualcoder.mcp:mcp_server.py:179 GET /tools -> 200 (2.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Context building", "color": "#1E88E5"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (6.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (6.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Decision", "color": "#43A047"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (2.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Testing", "color": "#FB8C00"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (2.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Mental Model", "color": "#FF7043"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.4ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (2.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Information Sources", "color": "#5C6BC0"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (2.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (2.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/batch_apply_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: batch_apply_codes args={"operations": [{"code_id": "019cf2ab-706a-7bd2-8849-99ec80528da5", "source_id": "019cf2ab-705e-7791-874e-5047777d302e", "start_position": 147, "end_position": 254}, {"code_id": "019cf2ab-7075-7fe2-a2...
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool batch_apply_codes completed: success=True (10.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/batch_apply_codes -> 200 (11.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_category args={"name": "Code Review Process"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_category completed: success=True (3.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_category -> 200 (4.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_category args={"name": "Reviewer Cognition"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_category completed: success=True (2.8ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_category -> 200 (3.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/move_code_to_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: move_code_to_category args={"code_id": "019cf2ab-706a-7bd2-8849-99ec80528da5", "category_id": "019cf2ab-708f-7072-8de6-518d7171124c"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool move_code_to_category completed: success=True (4.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/move_code_to_category -> 200 (4.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/move_code_to_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: move_code_to_category args={"code_id": "019cf2ab-7070-7820-99d1-7e94659d7917", "category_id": "019cf2ab-708f-7072-8de6-518d7171124c"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool move_code_to_category completed: success=True (3.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/move_code_to_category -> 200 (3.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/move_code_to_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: move_code_to_category args={"code_id": "019cf2ab-7075-7fe2-a292-3b2a0f0d8162", "category_id": "019cf2ab-708f-7072-8de6-518d7171124c"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool move_code_to_category completed: success=True (3.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/move_code_to_category -> 200 (3.4ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/move_code_to_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: move_code_to_category args={"code_id": "019cf2ab-7079-7140-a4dc-39eb73881533", "category_id": "019cf2ab-7095-7161-880f-f9412a6354b3"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool move_code_to_category completed: success=True (3.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/move_code_to_category -> 200 (3.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/move_code_to_category
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: move_code_to_category args={"code_id": "019cf2ab-707d-7540-be99-4f4b8055f8cd", "category_id": "019cf2ab-7095-7161-880f-f9412a6354b3"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool move_code_to_category completed: success=True (3.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/move_code_to_category -> 200 (3.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_codes args={}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_codes completed: success=True (0.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_codes -> 200 (0.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_categories
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_categories args={}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_categories completed: success=True (0.8ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_categories -> 200 (1.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_segments_for_source
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_segments_for_source args={"source_id": "019cf2ab-705e-7791-874e-5047777d302e"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_segments_for_source completed: success=True (2.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_segments_for_source -> 200 (2.9ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_segments_for_source
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_segments_for_source args={"source_id": "019cf2ab-7061-7bc2-8574-7019844673fb"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_segments_for_source completed: success=True (1.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_segments_for_source -> 200 (1.4ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/list_segments_for_source
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: list_segments_for_source args={"source_id": "019cf2ab-7062-7963-bdb3-ab6582b79b02"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool list_segments_for_source completed: success=True (1.0ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/list_segments_for_source -> 200 (1.3ms)
+INFO     qualcoder.mcp:mcp_server.py:150 Server stopping...
+ERROR    asyncio:base_events.py:1785 Task was destroyed but it is pending!
+task: <Task pending name='Task-67' coro=<MCPServerManager.serve_async() running at /home/runner/work/QualCoder-v2/QualCoder-v2/src/shared/infra/mcp_server.py:138> wait_for=<Future finished result=True>>
+ERROR    qualcoder.projects.core:auto_commit.py:61 auto_commit: skipped reason=NOT_INITIALIZED
+ERROR    src.contexts.projects.infra.version_control_listener:version_control_listener.py:163 VCS auto-commit failed: Version control not initialized [AUTO_COMMIT_SKIPPED/NOT_INITIALIZED]

@@ -1,0 +1,29 @@
+INFO     qualcoder.mcp:mcp_server.py:131 Server starting on port 18100 (debug=True, unified loop)
+INFO     qualcoder.mcp:mcp_server.py:227 Server ready at http://localhost:18100
+DEBUG    qualcoder.mcp:mcp_server.py:172 GET /tools
+DEBUG    qualcoder.mcp:mcp_server.py:179 GET /tools -> 200 (2.5ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Anxiety", "color": "#FF0000"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (8.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (9.3ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Stress", "color": "#FF5500"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (3.4ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (4.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/create_code
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: create_code args={"name": "Resilience", "color": "#00FF00"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool create_code completed: success=True (6.1ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/create_code -> 200 (6.6ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/batch_apply_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: batch_apply_codes args={"operations": [{"code_id": "019cf2ab-8cac-78e1-a8e6-8a619ee6b92e", "source_id": "019cf2ab-8cbf-7a90-b8f1-5c7bb4b876e2", "start_position": 0, "end_position": 30}]}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool batch_apply_codes completed: success=True (5.7ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/batch_apply_codes -> 200 (6.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:172 POST /tools/merge_codes
+DEBUG    qualcoder.mcp:mcp_server.py:491 Tool call: merge_codes args={"source_code_id": "abc"}
+DEBUG    qualcoder.mcp:mcp_server.py:548 Tool merge_codes completed: success=False (0.2ms)
+DEBUG    qualcoder.mcp:mcp_server.py:179 POST /tools/merge_codes -> 200 (0.6ms)
+INFO     qualcoder.mcp:mcp_server.py:150 Server stopping...
+ERROR    asyncio:base_events.py:1785 Task was destroyed but it is pending!
+task: <Task pending name='Task-99' coro=<MCPServerManager.serve_async() running at /home/runner/work/QualCoder-v2/QualCoder-v2/src/shared/infra/mcp_server.py:138> wait_for=<Future finished result=True>>
+ERROR    qualcoder.projects.core:auto_commit.py:61 auto_commit: skipped reason=NOT_INITIALIZED
+ERROR    src.contexts.projects.infra.version_control_listener:version_control_listener.py:163 VCS auto-commit failed: Version control not initialized [AUTO_COMMIT_SKIPPED/NOT_INITIALIZED]
