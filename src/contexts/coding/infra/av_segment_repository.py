@@ -44,9 +44,7 @@ class SQLiteAVSegmentRepository:
 
     def get_by_id(self, segment_id: SegmentId) -> AVSegment | None:
         """Get an AV segment by ID."""
-        stmt = select(cod_av_segment).where(
-            cod_av_segment.c.ctid == segment_id.value
-        )
+        stmt = select(cod_av_segment).where(cod_av_segment.c.ctid == segment_id.value)
         result = self._conn.execute(stmt)
         row = result.fetchone()
         return self._row_to_av_segment(row) if row else None
@@ -130,9 +128,7 @@ class SQLiteAVSegmentRepository:
 
     def delete(self, segment_id: SegmentId) -> None:
         """Delete an AV segment by ID."""
-        stmt = delete(cod_av_segment).where(
-            cod_av_segment.c.ctid == segment_id.value
-        )
+        stmt = delete(cod_av_segment).where(cod_av_segment.c.ctid == segment_id.value)
         self._conn.execute(stmt)
 
     def delete_by_code(self, code_id: CodeId) -> int:

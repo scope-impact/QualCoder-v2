@@ -19,7 +19,6 @@ from src.contexts.coding.core.entities import (
 from src.contexts.sources.core.entities import Source, SourceType
 from src.shared.common.types import CodeId, SegmentId, SourceId
 
-
 # =============================================================================
 # Fixtures
 # =============================================================================
@@ -487,30 +486,44 @@ class TestAVMCPTools:
 
     @allure.title("AC #1: apply_av_code MCP tool creates segment")
     def test_apply_av_code_tool(
-        self, av_segment_repo, code_repo, category_repo, source_repo,
-        av_codes, av_source, event_bus
+        self,
+        av_segment_repo,
+        code_repo,
+        category_repo,
+        source_repo,
+        av_codes,
+        av_source,
+        event_bus,
     ):
         from src.contexts.coding.interface.handlers.av_handlers import (
             handle_apply_av_code,
         )
-        from src.contexts.coding.interface.handlers.base import HandlerContext
 
         ctx = _make_handler_ctx(
             code_repo, category_repo, av_segment_repo, source_repo, event_bus
         )
-        result = handle_apply_av_code(ctx, {
-            "code_id": av_codes[0].id.value,
-            "source_id": av_source.id.value,
-            "start_ms": 0,
-            "end_ms": 15000,
-            "transcript": "Hello, welcome.",
-        })
+        result = handle_apply_av_code(
+            ctx,
+            {
+                "code_id": av_codes[0].id.value,
+                "source_id": av_source.id.value,
+                "start_ms": 0,
+                "end_ms": 15000,
+                "transcript": "Hello, welcome.",
+            },
+        )
         assert result["success"] is True
 
     @allure.title("AC #2: list_av_segments MCP tool returns segments")
     def test_list_av_segments_tool(
-        self, av_segment_repo, code_repo, category_repo, source_repo,
-        av_codes, av_source, event_bus
+        self,
+        av_segment_repo,
+        code_repo,
+        category_repo,
+        source_repo,
+        av_codes,
+        av_source,
+        event_bus,
     ):
         from src.contexts.coding.interface.handlers.av_handlers import (
             handle_apply_av_code,
@@ -522,12 +535,15 @@ class TestAVMCPTools:
         )
 
         # Create a segment first
-        handle_apply_av_code(ctx, {
-            "code_id": av_codes[0].id.value,
-            "source_id": av_source.id.value,
-            "start_ms": 0,
-            "end_ms": 15000,
-        })
+        handle_apply_av_code(
+            ctx,
+            {
+                "code_id": av_codes[0].id.value,
+                "source_id": av_source.id.value,
+                "start_ms": 0,
+                "end_ms": 15000,
+            },
+        )
 
         result = handle_list_av_segments(ctx, {"source_id": av_source.id.value})
         assert result["success"] is True
@@ -537,8 +553,14 @@ class TestAVMCPTools:
 
     @allure.title("AC #3: remove_av_segment MCP tool removes segment")
     def test_remove_av_segment_tool(
-        self, av_segment_repo, code_repo, category_repo, source_repo,
-        av_codes, av_source, event_bus
+        self,
+        av_segment_repo,
+        code_repo,
+        category_repo,
+        source_repo,
+        av_codes,
+        av_source,
+        event_bus,
     ):
         from src.contexts.coding.interface.handlers.av_handlers import (
             handle_apply_av_code,
@@ -550,12 +572,15 @@ class TestAVMCPTools:
         )
 
         # Create then remove
-        create_result = handle_apply_av_code(ctx, {
-            "code_id": av_codes[0].id.value,
-            "source_id": av_source.id.value,
-            "start_ms": 0,
-            "end_ms": 15000,
-        })
+        create_result = handle_apply_av_code(
+            ctx,
+            {
+                "code_id": av_codes[0].id.value,
+                "source_id": av_source.id.value,
+                "start_ms": 0,
+                "end_ms": 15000,
+            },
+        )
         segment_id = create_result["data"]["segment_id"]
 
         result = handle_remove_av_segment(ctx, {"segment_id": segment_id})
@@ -568,8 +593,13 @@ class TestTranscribeMedia:
 
     @allure.title("AC #1: Transcribe returns source fulltext")
     def test_transcribe_media(
-        self, av_segment_repo, code_repo, category_repo, source_repo,
-        av_source, event_bus
+        self,
+        av_segment_repo,
+        code_repo,
+        category_repo,
+        source_repo,
+        av_source,
+        event_bus,
     ):
         from src.contexts.coding.interface.handlers.av_handlers import (
             handle_transcribe_media,
@@ -584,8 +614,13 @@ class TestTranscribeMedia:
 
     @allure.title("AC #2: Transcription reports timestamp presence")
     def test_transcribe_reports_timestamps(
-        self, av_segment_repo, code_repo, category_repo, source_repo,
-        av_source, event_bus
+        self,
+        av_segment_repo,
+        code_repo,
+        category_repo,
+        source_repo,
+        av_source,
+        event_bus,
     ):
         from src.contexts.coding.interface.handlers.av_handlers import (
             handle_transcribe_media,
@@ -604,8 +639,13 @@ class TestDetectSpeakers:
 
     @allure.title("AC #1: Detect speakers in transcript")
     def test_detect_speakers(
-        self, av_segment_repo, code_repo, category_repo, source_repo,
-        av_source, event_bus
+        self,
+        av_segment_repo,
+        code_repo,
+        category_repo,
+        source_repo,
+        av_source,
+        event_bus,
     ):
         from src.contexts.coding.interface.handlers.av_handlers import (
             handle_detect_speakers,
@@ -629,8 +669,14 @@ class TestSuggestCodes:
 
     @allure.title("AC #1: Suggest codes based on keyword matching")
     def test_suggest_codes(
-        self, av_segment_repo, code_repo, category_repo, source_repo,
-        av_codes, av_source, event_bus
+        self,
+        av_segment_repo,
+        code_repo,
+        category_repo,
+        source_repo,
+        av_codes,
+        av_source,
+        event_bus,
     ):
         from src.contexts.coding.interface.handlers.av_handlers import (
             handle_suggest_codes_for_transcript,
@@ -659,7 +705,9 @@ class TestSuggestCodes:
 # =============================================================================
 
 
-def _make_handler_ctx(code_repo, category_repo, av_segment_repo, source_repo, event_bus):
+def _make_handler_ctx(
+    code_repo, category_repo, av_segment_repo, source_repo, event_bus
+):
     """Build a HandlerContext with AV segment repo wired in."""
     from src.contexts.coding.infra.suggestion_cache import SuggestionCache
 

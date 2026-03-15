@@ -121,11 +121,25 @@ def import_firebase(
 def _profile_to_attributes(profile: FirebaseProfile) -> list[CaseAttribute]:
     """Convert a FirebaseProfile into typed CaseAttributes."""
     attrs = [
-        CaseAttribute(name="event_count", attr_type=AttributeType.NUMBER, value=str(profile.event_count)),
-        CaseAttribute(name="session_count", attr_type=AttributeType.NUMBER, value=str(profile.session_count)),
-        CaseAttribute(name="first_event", attr_type=AttributeType.TEXT, value=profile.first_event),
-        CaseAttribute(name="last_event", attr_type=AttributeType.TEXT, value=profile.last_event),
-        CaseAttribute(name="top_event", attr_type=AttributeType.TEXT, value=profile.top_event),
+        CaseAttribute(
+            name="event_count",
+            attr_type=AttributeType.NUMBER,
+            value=str(profile.event_count),
+        ),
+        CaseAttribute(
+            name="session_count",
+            attr_type=AttributeType.NUMBER,
+            value=str(profile.session_count),
+        ),
+        CaseAttribute(
+            name="first_event", attr_type=AttributeType.TEXT, value=profile.first_event
+        ),
+        CaseAttribute(
+            name="last_event", attr_type=AttributeType.TEXT, value=profile.last_event
+        ),
+        CaseAttribute(
+            name="top_event", attr_type=AttributeType.TEXT, value=profile.top_event
+        ),
     ]
     # Add per-event-name counts
     for name, count in profile.event_counts:

@@ -21,7 +21,9 @@ pytestmark = [
 
 @allure.story("QC-051.01-03 Import Firebase BigQuery Export")
 class TestImportFirebase:
-    @allure.title("AC #1: Import NDJSON creates cases with aggregated attributes and publishes event")
+    @allure.title(
+        "AC #1: Import NDJSON creates cases with aggregated attributes and publishes event"
+    )
     def test_import_ndjson_creates_cases(self, case_repo, event_bus, tmp_path):
         from src.contexts.exchange.core.commandHandlers.import_firebase import (
             import_firebase,
@@ -34,11 +36,41 @@ class TestImportFirebase:
 
         ndjson_file = tmp_path / "firebase_export.json"
         lines = [
-            json.dumps({"user_id": "user_042", "event_name": "screen_view", "event_timestamp": "2026-01-10T10:00:00"}),
-            json.dumps({"user_id": "user_042", "event_name": "feature_used", "event_timestamp": "2026-01-11T12:00:00"}),
-            json.dumps({"user_id": "user_042", "event_name": "screen_view", "event_timestamp": "2026-01-12T14:00:00"}),
-            json.dumps({"user_id": "user_043", "event_name": "session_start", "event_timestamp": "2026-02-01T08:00:00"}),
-            json.dumps({"user_id": "user_043", "event_name": "search", "event_timestamp": "2026-02-01T09:00:00"}),
+            json.dumps(
+                {
+                    "user_id": "user_042",
+                    "event_name": "screen_view",
+                    "event_timestamp": "2026-01-10T10:00:00",
+                }
+            ),
+            json.dumps(
+                {
+                    "user_id": "user_042",
+                    "event_name": "feature_used",
+                    "event_timestamp": "2026-01-11T12:00:00",
+                }
+            ),
+            json.dumps(
+                {
+                    "user_id": "user_042",
+                    "event_name": "screen_view",
+                    "event_timestamp": "2026-01-12T14:00:00",
+                }
+            ),
+            json.dumps(
+                {
+                    "user_id": "user_043",
+                    "event_name": "session_start",
+                    "event_timestamp": "2026-02-01T08:00:00",
+                }
+            ),
+            json.dumps(
+                {
+                    "user_id": "user_043",
+                    "event_name": "search",
+                    "event_timestamp": "2026-02-01T09:00:00",
+                }
+            ),
         ]
         ndjson_file.write_text("\n".join(lines))
 
@@ -77,7 +109,7 @@ class TestImportFirebase:
 
     @allure.title("AC #5: Import merges with existing cases")
     def test_merge_with_existing_cases(self, case_repo, event_bus, tmp_path):
-        from src.contexts.cases.core.entities import Case, CaseAttribute, AttributeType
+        from src.contexts.cases.core.entities import AttributeType, Case, CaseAttribute
         from src.contexts.exchange.core.commandHandlers.import_firebase import (
             import_firebase,
         )
@@ -89,14 +121,24 @@ class TestImportFirebase:
             id=CaseId.new(),
             name="user_042",
             attributes=(
-                CaseAttribute(name="custom_note", attr_type=AttributeType.TEXT, value="interview done"),
+                CaseAttribute(
+                    name="custom_note",
+                    attr_type=AttributeType.TEXT,
+                    value="interview done",
+                ),
             ),
         )
         case_repo.save(existing_case)
 
         ndjson_file = tmp_path / "firebase_export.json"
         lines = [
-            json.dumps({"user_id": "user_042", "event_name": "screen_view", "event_timestamp": "2026-01-10T10:00:00"}),
+            json.dumps(
+                {
+                    "user_id": "user_042",
+                    "event_name": "screen_view",
+                    "event_timestamp": "2026-01-10T10:00:00",
+                }
+            ),
         ]
         ndjson_file.write_text("\n".join(lines))
 

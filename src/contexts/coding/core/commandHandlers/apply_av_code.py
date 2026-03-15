@@ -88,8 +88,11 @@ def apply_av_code(
     source_id = SourceId(value=command.source_id)
 
     state = _build_av_state(
-        code_repo, category_repo, av_segment_repo,
-        source_id=source_id, source_exists=True,
+        code_repo,
+        category_repo,
+        av_segment_repo,
+        source_id=source_id,
+        source_exists=True,
     )
 
     result = derive_apply_code_to_av(
@@ -157,7 +160,10 @@ def remove_av_segment(
     segment_id = SegmentId(value=command.segment_id)
 
     state = _build_av_state(
-        code_repo, category_repo, av_segment_repo, source_exists=True,
+        code_repo,
+        category_repo,
+        av_segment_repo,
+        source_exists=True,
     )
 
     result = derive_remove_av_segment(segment_id=segment_id, state=state)

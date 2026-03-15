@@ -25,10 +25,34 @@ class TestFirebaseParser:
         from src.contexts.exchange.infra.firebase_parser import parse_firebase_export
 
         lines = [
-            json.dumps({"user_id": "u001", "event_name": "screen_view", "event_timestamp": "2026-01-10T10:00:00"}),
-            json.dumps({"user_id": "u001", "event_name": "screen_view", "event_timestamp": "2026-01-11T12:00:00"}),
-            json.dumps({"user_id": "u001", "event_name": "feature_used", "event_timestamp": "2026-01-12T14:00:00"}),
-            json.dumps({"user_id": "u002", "event_name": "session_start", "event_timestamp": "2026-02-01T08:00:00"}),
+            json.dumps(
+                {
+                    "user_id": "u001",
+                    "event_name": "screen_view",
+                    "event_timestamp": "2026-01-10T10:00:00",
+                }
+            ),
+            json.dumps(
+                {
+                    "user_id": "u001",
+                    "event_name": "screen_view",
+                    "event_timestamp": "2026-01-11T12:00:00",
+                }
+            ),
+            json.dumps(
+                {
+                    "user_id": "u001",
+                    "event_name": "feature_used",
+                    "event_timestamp": "2026-01-12T14:00:00",
+                }
+            ),
+            json.dumps(
+                {
+                    "user_id": "u002",
+                    "event_name": "session_start",
+                    "event_timestamp": "2026-02-01T08:00:00",
+                }
+            ),
         ]
         text = "\n".join(lines)
 
@@ -90,20 +114,24 @@ class TestFirebaseParser:
         from src.contexts.exchange.infra.firebase_parser import parse_firebase_export
 
         lines = [
-            json.dumps({
-                "user_id": "u001",
-                "event_name": "screen_view",
-                "event_params": [
-                    {"key": "ga_session_id", "value": {"int_value": 100}},
-                ],
-            }),
-            json.dumps({
-                "user_id": "u001",
-                "event_name": "screen_view",
-                "event_params": [
-                    {"key": "ga_session_id", "value": {"int_value": 200}},
-                ],
-            }),
+            json.dumps(
+                {
+                    "user_id": "u001",
+                    "event_name": "screen_view",
+                    "event_params": [
+                        {"key": "ga_session_id", "value": {"int_value": 100}},
+                    ],
+                }
+            ),
+            json.dumps(
+                {
+                    "user_id": "u001",
+                    "event_name": "screen_view",
+                    "event_params": [
+                        {"key": "ga_session_id", "value": {"int_value": 200}},
+                    ],
+                }
+            ),
         ]
         text = "\n".join(lines)
 

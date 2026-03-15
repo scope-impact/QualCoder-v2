@@ -82,9 +82,7 @@ def handle_apply_av_code(
     )
 
     if result.is_success and result.data:
-        return OperationResult.ok(
-            data=_serialize_av_segment(result.data)
-        ).to_dict()
+        return OperationResult.ok(data=_serialize_av_segment(result.data)).to_dict()
 
     return result.to_dict()
 
@@ -196,10 +194,7 @@ def handle_detect_speakers(
     return OperationResult.ok(
         data={
             "source_id": str(source_id),
-            "speakers": [
-                {"name": s.name, "count": s.count}
-                for s in speakers
-            ],
+            "speakers": [{"name": s.name, "count": s.count} for s in speakers],
             "total_speakers": len(speakers),
         }
     ).to_dict()
@@ -234,12 +229,14 @@ def handle_suggest_codes_for_transcript(
             end_char = min(len(transcript), match.end() + 30)
             excerpt = transcript[start_char:end_char].strip()
 
-            suggestions.append({
-                "code_id": code.id.value,
-                "code_name": code.name,
-                "excerpt": excerpt,
-                "char_position": match.start(),
-            })
+            suggestions.append(
+                {
+                    "code_id": code.id.value,
+                    "code_name": code.name,
+                    "excerpt": excerpt,
+                    "char_position": match.start(),
+                }
+            )
 
     return OperationResult.ok(
         data={

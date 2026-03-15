@@ -87,8 +87,7 @@ def parse_firebase_export(text: str) -> FirebaseParseResult:
 
     # Aggregate per user
     profiles = [
-        _aggregate_user(user_id, events)
-        for user_id, events in user_events.items()
+        _aggregate_user(user_id, events) for user_id, events in user_events.items()
     ]
 
     return FirebaseParseResult(
@@ -174,9 +173,7 @@ def _aggregate_user(user_id: str, events: list[dict]) -> FirebaseProfile:
     last_event = max(timestamps) if timestamps else ""
 
     # Build per-event-name count tuples
-    event_counts = tuple(
-        (f"{name}_count", count) for name, count in ranked
-    )
+    event_counts = tuple((f"{name}_count", count) for name, count in ranked)
 
     return FirebaseProfile(
         user_id=user_id,
