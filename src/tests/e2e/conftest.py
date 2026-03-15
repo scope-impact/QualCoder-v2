@@ -330,6 +330,19 @@ def cases_context(case_repo):
 
 
 @pytest.fixture
+def signal_bridge(event_bus):
+    """Create and start CasesSignalBridge for reactive UI updates."""
+    from src.contexts.cases.interface.signal_bridge import CasesSignalBridge
+
+    CasesSignalBridge.clear_instance()
+    bridge = CasesSignalBridge.instance(event_bus)
+    bridge.start()
+    yield bridge
+    bridge.stop()
+    CasesSignalBridge.clear_instance()
+
+
+@pytest.fixture
 def coding_context_bundle(code_repo, segment_repo):
     """Create a real coding context bundle."""
     from src.shared.infra.app_context import CodingContext

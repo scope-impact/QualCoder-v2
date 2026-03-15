@@ -28,7 +28,6 @@ import pytest
 from PySide6.QtWidgets import QApplication, QLabel, QMainWindow, QVBoxLayout, QWidget
 
 from src.contexts.cases.core.entities import AttributeType, Case, CaseAttribute
-from src.contexts.cases.interface.signal_bridge import CasesSignalBridge
 from src.contexts.cases.presentation import CaseManagerScreen, CaseManagerViewModel
 from src.shared.common.types import CaseId, SourceId
 from src.shared.presentation.organisms.case_table import (
@@ -42,17 +41,6 @@ pytestmark = [
     allure.epic("QualCoder v2"),
     allure.feature("QC-034 Manage Cases"),
 ]
-
-
-@pytest.fixture
-def signal_bridge(event_bus):
-    """Create and start CasesSignalBridge for reactive UI updates."""
-    CasesSignalBridge.clear_instance()
-    bridge = CasesSignalBridge.instance(event_bus)
-    bridge.start()
-    yield bridge
-    bridge.stop()
-    CasesSignalBridge.clear_instance()
 
 
 @pytest.fixture
@@ -259,7 +247,7 @@ class TestExpandCollapseRows:
         # The detail row should show "No attributes defined"
         if table.is_expanded("3"):
             detail_widget = table._table.cellWidget(
-                table._detail_rows["3"], table.COL_NAME
+                table._find_table_row("3") + 1, table.COL_NAME
             )
             assert isinstance(detail_widget, CaseAttributeDetailPanel)
 
@@ -448,7 +436,7 @@ class TestInlineVisibility:
         QApplication.processEvents()
 
         # Verify the detail panel is a child of the table (inline, not a dialog)
-        detail_row_idx = table._detail_rows["2"]
+        detail_row_idx = table._find_table_row("2") + 1
         detail_widget = table._table.cellWidget(detail_row_idx, table.COL_NAME)
         assert isinstance(detail_widget, CaseAttributeDetailPanel)
 
@@ -521,7 +509,7 @@ class TestDetailPanelReactivity:
 
         # Detail panel should show the new attribute
         detail_widget = table._table.cellWidget(
-            table._detail_rows["1"], table.COL_NAME
+            table._find_table_row("1") + 1, table.COL_NAME
         )
         labels = detail_widget.findChildren(QLabel)
         label_texts = [lbl.text() for lbl in labels]

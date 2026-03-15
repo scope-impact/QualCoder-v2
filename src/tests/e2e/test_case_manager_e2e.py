@@ -29,7 +29,6 @@ from PySide6.QtTest import QSignalSpy
 from PySide6.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget
 
 from src.contexts.cases.core.entities import AttributeType, Case, CaseAttribute
-from src.contexts.cases.interface.signal_bridge import CasesSignalBridge
 from src.contexts.cases.presentation import CaseManagerScreen, CaseManagerViewModel
 from src.shared.common.types import CaseId, SourceId
 from src.tests.e2e.helpers import attach_screenshot
@@ -39,17 +38,6 @@ pytestmark = [
     allure.epic("QualCoder v2"),
     allure.feature("QC-034 Manage Cases"),
 ]
-
-
-@pytest.fixture
-def signal_bridge(event_bus):
-    """Create and start CasesSignalBridge for reactive UI updates."""
-    CasesSignalBridge.clear_instance()
-    bridge = CasesSignalBridge.instance(event_bus)
-    bridge.start()
-    yield bridge
-    bridge.stop()
-    CasesSignalBridge.clear_instance()
 
 
 @pytest.fixture

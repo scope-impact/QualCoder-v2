@@ -253,8 +253,6 @@ class CaseTable(QFrame):
         self._selected_ids: set[str] = set()
         # Track which case IDs are expanded (QC-034.08 AC #1)
         self._expanded_ids: set[str] = set()
-        # Map case_id -> detail row index in table
-        self._detail_rows: dict[str, int] = {}
 
         self._setup_ui()
         self._connect_signals()
@@ -342,14 +340,10 @@ class CaseTable(QFrame):
 
     def _populate_table(self):
         """Populate table with case data, inserting detail rows for expanded cases."""
-        self._detail_rows.clear()
-
         # Calculate total rows: each case = 1 row, expanded cases get +1 detail row
-        total_rows = len(self._cases)
-        for case in self._cases:
-            if case.id in self._expanded_ids:
-                total_rows += 1
-
+        total_rows = len(self._cases) + sum(
+            1 for c in self._cases if c.id in self._expanded_ids
+        )
         self._table.setRowCount(total_rows)
 
         table_row = 0
@@ -360,7 +354,6 @@ class CaseTable(QFrame):
 
             # Insert detail row if expanded (QC-034.08 AC #1)
             if case.id in self._expanded_ids:
-                self._detail_rows[case.id] = table_row
                 self._populate_detail_row(table_row, case)
                 table_row += 1
 
@@ -438,13 +431,6 @@ class CaseTable(QFrame):
         empty_item.setFlags(Qt.ItemFlag.NoItemFlags)
         self._table.setItem(row, self.COL_CHECKBOX, empty_item)
 
-        # Mark this row so click handlers can identify it as a detail row
-        marker = QTableWidgetItem("")
-        marker.setData(Qt.ItemDataRole.UserRole, "__detail__")
-        self._table.setItem(row, self.COL_NAME, marker)
-        # Re-set the widget after setting the item
-        self._table.setCellWidget(row, self.COL_NAME, panel)
-
     def _create_actions_widget(self, case_id: str, has_attributes: bool = False) -> QWidget:
         """Create action buttons for a row."""
         widget = QWidget()
@@ -503,12 +489,48 @@ class CaseTable(QFrame):
         return widget
 
     def _toggle_expand(self, case_id: str):
-        """Toggle the expanded state for a case row (QC-034.08 AC #1)."""
+        """Toggle the expanded state for a case row (QC-034.08 AC #1).
+
+        Surgically inserts or removes the detail row instead of rebuilding
+        the entire table, for better performance with large case lists.
+        """
+        # Find the case and its current table row
+        case_row = self._find_table_row(case_id)
+        if case_row is None:
+            return
+
+        case_idx = self._case_index_from_row(case_row)
+        if case_idx is None:
+            return
+        case = self._cases[case_idx]
+
         if case_id in self._expanded_ids:
+            # Collapse: remove the detail row below
             self._expanded_ids.discard(case_id)
+            detail_row = case_row + 1
+            if detail_row < self._table.rowCount():
+                self._table.removeRow(detail_row)
+            # Update the case row (chevron + actions)
+            self._populate_case_row(case_row, case)
         else:
+            # Expand: insert a detail row below
             self._expanded_ids.add(case_id)
-        self._populate_table()
+            detail_row = case_row + 1
+            self._table.insertRow(detail_row)
+            self._populate_detail_row(detail_row, case)
+            # Update the case row (chevron + actions)
+            self._populate_case_row(case_row, case)
+
+    def _find_table_row(self, case_id: str) -> int | None:
+        """Find the table row index for a case ID."""
+        table_row = 0
+        for case in self._cases:
+            if case.id == case_id:
+                return table_row
+            table_row += 1
+            if case.id in self._expanded_ids:
+                table_row += 1
+        return None
 
     def is_expanded(self, case_id: str) -> bool:
         """Check if a case row is expanded."""
