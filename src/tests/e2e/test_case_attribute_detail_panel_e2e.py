@@ -333,7 +333,7 @@ class TestAttributeFormatting:
         assert "Yes" in label_texts
 
         attach_screenshot(screen, "typed_attributes_with_badges")
-        DocScreenshot.capture(screen, "case-attribute-typed-badges")
+        DocScreenshot.capture(detail_widget, "case-attribute-typed-badges", max_width=600)
 
 
 @allure.story("QC-034.08 Case Attribute Detail Panel")
