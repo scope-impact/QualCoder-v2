@@ -188,12 +188,7 @@ class CaseTools:
         """
         self._ctx = ctx
 
-        self._tools: dict[str, ToolDefinition] = {
-            "list_cases": list_cases_tool,
-            "get_case": get_case_tool,
-            "suggest_case_groupings": suggest_case_groupings_tool,
-            "compare_cases": compare_cases_tool,
-        }
+        self._tools = ALL_CASE_TOOLS
 
         self._handlers: dict[str, Any] = {
             "list_cases": self._execute_list_cases,

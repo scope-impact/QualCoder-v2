@@ -470,8 +470,8 @@ class MCPServerManager:
             log = self._log
 
         result_tool_names = self._get_all_result_tool_names()
-        coding_tools = set(ALL_TOOLS.keys())
-        case_tools = set(ALL_CASE_TOOLS.keys())
+        coding_tools = ALL_TOOLS
+        case_tools = ALL_CASE_TOOLS
         vcs_tools = self._get_vcs_tool_names()
 
         from src.shared.infra.metrics import (
