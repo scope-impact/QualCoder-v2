@@ -947,6 +947,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#av-coding-qc-031" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AV Coding (QC-031)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#version-control-qc-048" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -958,10 +969,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#exchange-import-export-qc-039" class="md-nav__link">
+  <a href="#exchange-import-export-qc-039-qc-051" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exchange / Import-Export (QC-039)
+        Exchange / Import-Export (QC-039, QC-051)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#case-management-qc-034" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Case Management (QC-034)
       
     </span>
   </a>
@@ -6917,7 +6939,7 @@
     
   
   
-    <span class="md-status md-status--In Progress"></span>
+    <span class="md-status md-status--Done"></span>
   
 
   
@@ -10840,6 +10862,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#av-coding-qc-031" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AV Coding (QC-031)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#version-control-qc-048" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10851,10 +10884,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#exchange-import-export-qc-039" class="md-nav__link">
+  <a href="#exchange-import-export-qc-039-qc-051" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exchange / Import-Export (QC-039)
+        Exchange / Import-Export (QC-039, QC-051)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#case-management-qc-034" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Case Management (QC-034)
       
     </span>
   </a>
@@ -11289,6 +11333,58 @@
 </tr>
 </tbody>
 </table>
+<h3 id="av-coding-qc-031">AV Coding (QC-031)<a class="headerlink" href="#av-coding-qc-031" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Description</th>
+<th>Required Params</th>
+<th>Optional Params</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apply_av_code</code></td>
+<td>Apply a code to a time range in audio/video</td>
+<td><code>code_id</code>, <code>source_id</code>, <code>start_ms</code>, <code>end_ms</code></td>
+<td><code>transcript</code>, <code>memo</code></td>
+</tr>
+<tr>
+<td><code>list_av_segments</code></td>
+<td>List all coded AV segments for a source</td>
+<td><code>source_id</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>remove_av_segment</code></td>
+<td>Remove a coded AV segment by ID</td>
+<td><code>segment_id</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>transcribe_media</code></td>
+<td>Get transcript for an audio/video source</td>
+<td><code>source_id</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>detect_speakers</code></td>
+<td>Detect speakers in a transcript</td>
+<td><code>source_id</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>suggest_codes_for_transcript</code></td>
+<td>Suggest codes based on keyword matching</td>
+<td><code>source_id</code></td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Time ranges</strong> are specified in milliseconds. Overlapping time ranges with the same code on the same source are rejected.</p>
+<p><strong>Speaker detection</strong> recognizes <code>UPPERCASE:</code>, <code>Title Case:</code>, and <code>[Bracket]</code> speaker label formats. Bracket-enclosed timestamps (e.g., <code>[00:30]</code>) are automatically stripped before detection.</p>
+<p><strong>Code suggestions</strong> perform case-insensitive keyword matching between code names and transcript text, returning matching excerpts with character positions.</p>
 <h3 id="version-control-qc-048">Version Control (QC-048)<a class="headerlink" href="#version-control-qc-048" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -11326,7 +11422,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="exchange-import-export-qc-039">Exchange / Import-Export (QC-039)<a class="headerlink" href="#exchange-import-export-qc-039" title="Permanent link">&para;</a></h3>
+<h3 id="exchange-import-export-qc-039-qc-051">Exchange / Import-Export (QC-039, QC-051)<a class="headerlink" href="#exchange-import-export-qc-039-qc-051" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -11353,12 +11449,59 @@
 <td><code>import_data</code></td>
 <td>Import data from a file</td>
 <td><code>format</code>, <code>source_path</code></td>
-<td><code>name_column</code> (CSV only)</td>
+<td><code>name_column</code> (CSV and firebase_csv only)</td>
+</tr>
+<tr>
+<td><code>import_firebase</code></td>
+<td>Import Firebase Analytics BigQuery NDJSON as cases</td>
+<td><code>source_path</code></td>
+<td>-</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Export formats:</strong> <code>codebook</code> (plain text), <code>html</code> (coded text with highlights), <code>refi_qda</code> (REFI-QDA .qdpx)</p>
-<p><strong>Import formats:</strong> <code>code_list</code> (text file), <code>csv</code> (survey data), <code>refi_qda</code> (.qdpx), <code>rqda</code> (.rqda)</p>
+<p><strong>Import formats:</strong> <code>code_list</code> (text file), <code>csv</code> (survey data), <code>firebase_csv</code> (pre-aggregated Firebase CSV), <code>firebase_json</code> (raw NDJSON, delegates to <code>import_firebase</code>), <code>refi_qda</code> (.qdpx), <code>rqda</code> (.rqda)</p>
+<p><strong>Firebase import:</strong> <code>import_firebase</code> parses raw BigQuery NDJSON, aggregates events per <code>user_pseudo_id</code>, and creates/merges cases with attributes (<code>event_count</code>, <code>session_count</code>, <code>first_event</code>, <code>last_event</code>, <code>top_event</code>, plus per-event-name counts). See <a href="../../user-manual/firebase-import/">Firebase Import</a> for details.</p>
+<h3 id="case-management-qc-034">Case Management (QC-034)<a class="headerlink" href="#case-management-qc-034" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Description</th>
+<th>Required Params</th>
+<th>Optional Params</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list_cases</code></td>
+<td>List all cases with summary info</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>get_case</code></td>
+<td>Get detailed case info with attributes and sources</td>
+<td><code>case_id</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>suggest_case_groupings</code></td>
+<td>Suggest meaningful groupings by attribute patterns</td>
+<td>-</td>
+<td><code>attribute_names[]</code>, <code>min_group_size</code> (default 2)</td>
+</tr>
+<tr>
+<td><code>compare_cases</code></td>
+<td>Compare coding patterns across cases</td>
+<td><code>case_ids[]</code> (min 2)</td>
+<td><code>code_ids[]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cases</strong> organize data by participant, site, or other groupings. Each case can have typed attributes (text, number, date, boolean) and linked sources.</p>
+<p><strong>Groupings:</strong> <code>suggest_case_groupings</code> analyzes shared attribute values to suggest groups. Filter with <code>attribute_names</code> to focus on specific attributes.</p>
+<p><strong>Comparison:</strong> <code>compare_cases</code> identifies unique themes per case and common themes across all cases.</p>
 <hr />
 <h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># List tools</span>
@@ -11431,6 +11574,30 @@
 <td>Cannot merge a code into itself</td>
 </tr>
 <tr>
+<td><code>CASE_NOT_FOUND</code></td>
+<td>Invalid case_id</td>
+</tr>
+<tr>
+<td><code>CASES_NOT_LISTED/NO_CONTEXT</code></td>
+<td>No project open (cases)</td>
+</tr>
+<tr>
+<td><code>AV_SEGMENT_NOT_CODED/CODE_NOT_FOUND</code></td>
+<td>Code not found for AV coding</td>
+</tr>
+<tr>
+<td><code>AV_SEGMENT_NOT_CODED/INVALID_TIME_RANGE</code></td>
+<td>End time must be after start time</td>
+</tr>
+<tr>
+<td><code>AV_SEGMENT_NOT_CODED/OVERLAPPING_SEGMENT</code></td>
+<td>Same code already covers this time range</td>
+</tr>
+<tr>
+<td><code>AV_SEGMENT_NOT_REMOVED/NOT_FOUND</code></td>
+<td>AV segment ID not found</td>
+</tr>
+<tr>
 <td><code>TOOL_NOT_FOUND</code></td>
 <td>Unknown tool</td>
 </tr>
@@ -11445,6 +11612,14 @@
 <tr>
 <td><code>IMPORT_FAILED</code></td>
 <td>Import operation failed (empty file, parse error, etc.)</td>
+</tr>
+<tr>
+<td><code>FIREBASE_NOT_IMPORTED/FILE_NOT_FOUND</code></td>
+<td>Firebase NDJSON file not found</td>
+</tr>
+<tr>
+<td><code>FIREBASE_NOT_IMPORTED/NO_PROFILES</code></td>
+<td>No valid user profiles in Firebase export</td>
 </tr>
 <tr>
 <td><code>HANDLER_NOT_FOUND</code></td>

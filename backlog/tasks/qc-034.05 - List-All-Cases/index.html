@@ -6724,7 +6724,7 @@
     
   
   
-    <span class="md-status md-status--In Progress"></span>
+    <span class="md-status md-status--Done"></span>
   
 
   
@@ -6749,7 +6749,7 @@
     
   
   
-    <span class="md-status md-status--In Progress"></span>
+    <span class="md-status md-status--Done"></span>
   
 
   
@@ -10683,22 +10683,25 @@
 <h2 id="acceptance-criteria">Acceptance Criteria<a class="headerlink" href="#acceptance-criteria" title="Permanent link">&para;</a></h2>
 <!-- AC:BEGIN -->
 <ul>
-<li>[ ] #1 Agent can get list of all cases</li>
-<li>[ ] #2 Agent can see case attributes</li>
-<li>[ ] #3 Agent can see linked sources per case</li>
+<li>[x] #1 Agent can get list of all cases</li>
+<li>[x] #2 Agent can see case attributes</li>
+<li>[x] #3 Agent can see linked sources per case</li>
 <li>[ ] #4 Agent can see coding statistics per case</li>
 </ul>
 <!-- AC:END -->
 
 <h2 id="implementation-notes">Implementation Notes<a class="headerlink" href="#implementation-notes" title="Permanent link">&para;</a></h2>
 <!-- SECTION:NOTES:BEGIN -->
-<p><strong>Implementation Status (2026-02-06):</strong>
-- ✅ MCP Tool: list_cases implemented in CaseTools
-- ✅ Command Handler: list_cases
-- ❌ MCP Server: Tool not registered in mcp_server.py _get_tool_schemas()
-- ❌ E2E tests: None
-- ❌ Docs: None
-Nearly complete - just needs MCP server exposure.</p>
+<p><strong>Completed 2026-03-15</strong></p>
+<ul>
+<li>All 4 case MCP tools registered in mcp_server.py (list_cases, get_case, suggest_case_groupings, compare_cases)</li>
+<li>ALL_CASE_TOOLS dict added to cases/interface/mcp_tools.py</li>
+<li>CaseTools dispatch block added to _execute_tool() with lazy init and cache invalidation</li>
+<li>10 E2E tests in test_case_mcp_tools_e2e.py — all passing</li>
+<li>API docs updated in docs/api/mcp-api.md</li>
+<li>Coverage matrix updated in docs/DOC_COVERAGE.md</li>
+<li>AC #4 (coding statistics) deferred — requires cross-context integration with coding context</li>
+</ul>
 <!-- SECTION:NOTES:END -->
 
 

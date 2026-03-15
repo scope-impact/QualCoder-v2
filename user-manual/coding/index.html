@@ -906,6 +906,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#coding-audiovideo-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coding Audio/Video Sources
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Coding Audio/Video Sources">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#av-coding-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AV Coding Workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#applying-codes-to-time-ranges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Applying Codes to Time Ranges
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#overlapping-av-segments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overlapping AV Segments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#transcripts-and-speaker-detection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transcripts and Speaker Detection
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7023,7 +7084,7 @@
     
   
   
-    <span class="md-status md-status--In Progress"></span>
+    <span class="md-status md-status--Done"></span>
   
 
   
@@ -11101,6 +11162,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#coding-audiovideo-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coding Audio/Video Sources
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Coding Audio/Video Sources">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#av-coding-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AV Coding Workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#applying-codes-to-time-ranges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Applying Codes to Time Ranges
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#overlapping-av-segments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overlapping AV Segments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#transcripts-and-speaker-detection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transcripts and Speaker Detection
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11312,6 +11434,44 @@
 - Decide early if codes can overlap
 - Document your overlap rules
 - Be consistent throughout</p>
+</blockquote>
+<h2 id="coding-audiovideo-sources">Coding Audio/Video Sources<a class="headerlink" href="#coding-audiovideo-sources" title="Permanent link">&para;</a></h2>
+<p>QualCoder supports coding time ranges in audio and video files. Instead of highlighting text, you mark start and end times on the media timeline and apply codes to those ranges.</p>
+<h3 id="av-coding-workflow">AV Coding Workflow<a class="headerlink" href="#av-coding-workflow" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>graph LR
+    A[Play Media] --&gt; B[Mark Time Range]
+    B --&gt; C[Choose Code]
+    C --&gt; D[AV Segment Created]
+    D --&gt; E[Visible on Timeline]</code></pre>
+<p><img alt="Media Player" src="../images/media-player.png" /></p>
+<p><em>The media player for audio/video sources.</em></p>
+<h3 id="applying-codes-to-time-ranges">Applying Codes to Time Ranges<a class="headerlink" href="#applying-codes-to-time-ranges" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Open an audio or video source in the <strong>Coding</strong> screen</li>
+<li>Play the media or scrub to the desired start position</li>
+<li>Mark the start time</li>
+<li>Continue to the end position and mark the end time</li>
+<li>Select a code and apply it</li>
+</ol>
+<p>The coded segment stores:
+- <strong>Time range</strong> (start and end in milliseconds)
+- <strong>Transcript excerpt</strong> (if the source has a transcript)
+- <strong>Memo</strong> (optional notes about the segment)</p>
+<h3 id="overlapping-av-segments">Overlapping AV Segments<a class="headerlink" href="#overlapping-av-segments" title="Permanent link">&para;</a></h3>
+<p>The same code cannot be applied to overlapping time ranges on the same source. Different codes can overlap freely, allowing you to layer multiple codes on the same section of media.</p>
+<h3 id="transcripts-and-speaker-detection">Transcripts and Speaker Detection<a class="headerlink" href="#transcripts-and-speaker-detection" title="Permanent link">&para;</a></h3>
+<p>If your audio/video source has an associated transcript:</p>
+<ul>
+<li><strong>View transcript</strong> alongside the media player</li>
+<li><strong>Detect speakers</strong> automatically from common transcript formats (e.g., <code>INTERVIEWER: Hello</code> or <code>John Smith: Welcome</code>)</li>
+<li><strong>Suggest codes</strong> based on keyword matching between your codebook and the transcript</li>
+</ul>
+<blockquote>
+<p><strong>Tip: Transcript Formats</strong>
+QualCoder recognizes speaker labels in these formats:
+- <code>UPPERCASE NAME:</code> (e.g., <code>INTERVIEWER: Hello</code>)
+- <code>Title Case Name:</code> (e.g., <code>John Smith: Hello</code>)
+- <code>[Speaker Name]</code> (e.g., <code>[Moderator] Hello</code>)</p>
 </blockquote>
 <h2 id="next-steps">Next Steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
