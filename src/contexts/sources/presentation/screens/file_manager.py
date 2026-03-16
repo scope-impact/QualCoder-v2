@@ -412,10 +412,37 @@ class FileManagerScreen(QWidget):
             logger.info("_on_link_clicked: linked %d/%d", linked, total)
 
     def _on_create_text_clicked(self):
-        """Handle create new text button click."""
-        # For now, just print - would show a dialog in full implementation
-        logger.debug("FileManagerScreen: Create new text document")
-        # TODO: Show dialog to create new text document
+        """Handle create new text button click.
+
+        Shows a dialog asking for the document name, then creates a new
+        empty text source via the viewmodel.
+        """
+        if not self._viewmodel:
+            return
+
+        from PySide6.QtWidgets import QInputDialog
+
+        name, ok = QInputDialog.getText(
+            self,
+            "Create Text Document",
+            "Document name:",
+        )
+
+        if not ok or not name or not name.strip():
+            return
+
+        name = name.strip()
+        if not name.endswith(".txt"):
+            name += ".txt"
+
+        if self._viewmodel.add_text_source(name=name, content=" "):
+            logger.info("Created new text document: %s", name)
+        else:
+            QMessageBox.warning(
+                self,
+                "Create Failed",
+                f"Could not create text document '{name}'.\nA document with that name may already exist.",
+            )
 
     def _on_export_clicked(self):
         """Handle export button click."""
@@ -565,9 +592,17 @@ class FileManagerScreen(QWidget):
     # =========================================================================
 
     def _on_folder_selected(self, folder_node):
-        """Handle folder selection in tree."""
-        # Could filter sources by folder here
-        pass
+        """Handle folder selection in tree — filter displayed sources by folder."""
+        if not self._viewmodel:
+            return
+
+        if folder_node is None:
+            # Root / "All Sources" clicked — show all sources
+            self._load_data()
+        else:
+            # Filter sources to only those in the selected folder
+            sources = self._viewmodel.filter_sources(folder_id=folder_node.id)
+            self._page.set_sources(sources)
 
     def _on_create_folder(self, parent_id):
         """Handle create folder request."""
@@ -765,27 +800,7 @@ class FileManagerScreen(QWidget):
         if not source_ids:
             return
 
-        # Show folder selection dialog
-        export_dir = QFileDialog.getExistingDirectory(
-            self,
-            "Select Export Directory",
-            "",
-        )
-
-        if not export_dir:
-            return
-
-        # Export logic would go here
-        logger.debug(
-            "FileManagerScreen: Exporting %d files to %s", len(source_ids), export_dir
-        )
-        # TODO: Implement actual export via viewmodel/controller
-
-        QMessageBox.information(
-            self,
-            "Export Complete",
-            f"Exported {len(source_ids)} file(s) to:\n{export_dir}",
-        )
+        QMessageBox.information(self, "Export", "Export is not yet implemented.")
 
     # =========================================================================
     # Public API

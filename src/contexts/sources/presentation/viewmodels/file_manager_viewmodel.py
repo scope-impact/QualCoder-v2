@@ -439,6 +439,52 @@ class FileManagerViewModel(QObject):
 
         return result.is_success
 
+    def add_text_source(
+        self,
+        name: str,
+        content: str,
+        origin: str | None = None,
+        memo: str | None = None,
+    ) -> bool:
+        """
+        Add a new text source directly (no file import).
+
+        Args:
+            name: Name of the new text document
+            content: Text content for the document
+            origin: Optional origin description
+            memo: Optional memo
+
+        Returns:
+            True if successful, False otherwise
+        """
+        from src.contexts.projects.core.commands import AddTextSourceCommand
+        from src.contexts.sources.core.commandHandlers.add_text_source import (
+            add_text_source,
+        )
+
+        command = AddTextSourceCommand(
+            name=name,
+            content=content,
+            origin=origin,
+            memo=memo,
+        )
+
+        result = add_text_source(
+            command=command,
+            state=self._state,
+            source_repo=self._source_repo,
+            event_bus=self._event_bus,
+            session=self._session,
+        )
+
+        if result.is_success:
+            self.sources_changed.emit()
+            self.summary_changed.emit()
+            return True
+        logger.warning("add_text_source failed: %s", result.error)
+        return False
+
     # =========================================================================
     # Batch Import — background extraction, main-thread persistence
     # =========================================================================
@@ -774,13 +820,15 @@ class FileManagerViewModel(QObject):
         self,
         source_type: str | None = None,
         status: str | None = None,
+        folder_id: str | None = None,
     ) -> list[SourceDTO]:
         """
-        Filter sources by type and/or status.
+        Filter sources by type, status, and/or folder.
 
         Args:
             source_type: Filter by type (text, audio, video, image, pdf)
             status: Filter by status (imported, coded, etc.)
+            folder_id: Filter by folder ID (only sources in this folder)
 
         Returns:
             Filtered list of SourceDTO objects
@@ -792,6 +840,11 @@ class FileManagerViewModel(QObject):
 
         if status:
             sources = [s for s in sources if s.status.value == status]
+
+        if folder_id:
+            sources = [
+                s for s in sources if s.folder_id and s.folder_id.value == folder_id
+            ]
 
         return [self._source_to_dto(s) for s in sources]
 
