@@ -133,5 +133,6 @@ class CascadeRegistry:
                         rule.context,
                         rule.description,
                     )
+                    raise
 
         return dispatch

@@ -38,6 +38,7 @@ from src.shared.core.validation import (
 
 
 MAX_CODE_NAME_LENGTH = 100
+MAX_NAME_BYTES = 400  # UTF-8 byte limit for code/category names in SQLite
 
 
 def is_valid_code_name(name: str) -> bool:
@@ -51,7 +52,7 @@ def is_valid_code_name(name: str) -> bool:
     return (
         is_non_empty_string(name)
         and is_within_length(name, 1, MAX_CODE_NAME_LENGTH)
-        and len(name.encode("utf-8")) <= 400
+        and len(name.encode("utf-8")) <= MAX_NAME_BYTES
     )
 
 
@@ -147,7 +148,7 @@ def is_valid_category_name(name: str) -> bool:
     return (
         is_non_empty_string(name)
         and is_within_length(name, 1, 100)
-        and len(name.encode("utf-8")) <= 400
+        and len(name.encode("utf-8")) <= MAX_NAME_BYTES
     )
 
 

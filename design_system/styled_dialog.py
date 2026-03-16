@@ -86,6 +86,7 @@ class BaseStyledDialog(QDialog):
 
     def _build_body(self, body_layout: QVBoxLayout) -> None:
         """Override to populate the body area."""
+        raise NotImplementedError("Subclasses must implement _build_body()")
 
     def _on_action_clicked(self) -> None:
         """Override to customise the primary-action behaviour.  Default: ``self.accept()``."""

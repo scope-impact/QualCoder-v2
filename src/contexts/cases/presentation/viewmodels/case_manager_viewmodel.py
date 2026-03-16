@@ -121,7 +121,7 @@ class CaseManagerViewModel(QObject):
         self._selected_case_id: str | None = None
 
         # Debounce timer for summary_changed to avoid signal storms on bulk ops
-        self._summary_timer = QTimer()
+        self._summary_timer = QTimer(self)
         self._summary_timer.setSingleShot(True)
         self._summary_timer.setInterval(50)
         self._summary_timer.timeout.connect(self.summary_changed.emit)

@@ -435,7 +435,7 @@ class FileManagerScreen(QWidget):
         if not name.endswith(".txt"):
             name += ".txt"
 
-        if self._viewmodel.add_text_source(name=name, content=" "):
+        if self._viewmodel.add_text_source(name=name, content=""):
             logger.info("Created new text document: %s", name)
         else:
             QMessageBox.warning(

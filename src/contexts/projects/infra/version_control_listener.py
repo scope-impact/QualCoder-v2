@@ -220,6 +220,9 @@ class VersionControlListener:
             )
         except Exception:
             logger.exception("VCS auto-commit raised an exception")
+            # Re-queue events so they aren't silently lost.
+            self._pending_events.extend(events)
+            self._timer.start()
             return
         finally:
             self._commit_in_progress = False

@@ -79,13 +79,13 @@ def add_text_source(
             suggestions=("Provide a non-empty source name",),
         )
 
-    # Validate content
-    if not command.content:
-        logger.error("add_text_source: source content is empty")
+    # Validate content (None is rejected; empty string is allowed for new documents)
+    if command.content is None:
+        logger.error("add_text_source: source content is None")
         return OperationResult.fail(
-            error="Source content cannot be empty",
+            error="Source content cannot be None",
             error_code="SOURCE_NOT_ADDED/EMPTY_CONTENT",
-            suggestions=("Provide non-empty text content",),
+            suggestions=("Provide text content (empty string is allowed)",),
         )
 
     # Step 2: Check name uniqueness (invariant)
