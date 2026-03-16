@@ -7,6 +7,7 @@ Run with: uv run python -m src.main
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
 import sys
 from pathlib import Path
@@ -15,7 +16,11 @@ import qasync
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from design_system import get_colors
+from src.contexts.cases.interface.signal_bridge import CasesSignalBridge
 from src.contexts.cases.presentation import CaseManagerScreen
+from src.contexts.cases.presentation.viewmodels.case_manager_viewmodel import (
+    CaseManagerViewModel,
+)
 
 # Context-specific presentation imports
 from src.contexts.coding.interface.signal_bridge import CodingSignalBridge
@@ -90,10 +95,13 @@ class QualCoderApp:
         self._coding_signal_bridge.start()
         self._storage_signal_bridge = StorageSignalBridge.instance(self._ctx.event_bus)
         self._storage_signal_bridge.start()
+        self._cases_signal_bridge = CasesSignalBridge.instance(self._ctx.event_bus)
+        self._cases_signal_bridge.start()
         # MCP server — started as asyncio task in run() on the unified loop
         self._mcp_server = MCPServerManager(ctx=self._ctx)
         self._shell: AppShell | None = None
         self._screens: dict = {}
+        self._code_created_connection = None
 
     def _setup_shell(self):
         """Create and configure the main application shell."""
@@ -160,6 +168,9 @@ class QualCoderApp:
 
     def _wire_policy_repositories(self):
         """Wire repository references for policies now that contexts are available."""
+        from src.contexts.cases.core.policies import (
+            set_repositories as set_cases_repos,
+        )
         from src.contexts.coding.core.policies import (
             set_repositories as set_coding_repos,
         )
@@ -176,9 +187,37 @@ class QualCoderApp:
             set_sources_repos(
                 source_repo=self._ctx.sources_context.source_repo,
             )
+        if self._ctx.cases_context:
+            set_cases_repos(
+                case_repo=self._ctx.cases_context.case_repo,
+            )
+
+    def _cleanup_project(self):
+        """Clean up resources from a previous project before wiring a new one."""
+        from src.contexts.cases.core.policies import (
+            set_repositories as set_cases_repos,
+        )
+        from src.contexts.coding.core.policies import (
+            set_repositories as set_coding_repos,
+        )
+        from src.contexts.sources.core.policies import (
+            set_repositories as set_sources_repos,
+        )
+
+        # Stop CasesSignalBridge if running (it will be restarted in _wire_viewmodels)
+        if hasattr(self, "_cases_signal_bridge") and self._cases_signal_bridge:
+            self._cases_signal_bridge.stop()
+
+        # Reset policy repositories to avoid dangling refs to old project's repos
+        set_coding_repos(code_repo=None, segment_repo=None)
+        set_sources_repos(source_repo=None)
+        set_cases_repos(case_repo=None)
 
     def _wire_viewmodels(self):
         """Wire viewmodels to screens after a project is opened."""
+        # Clean up previous project resources
+        self._cleanup_project()
+
         # Wire policy repositories now that contexts are available
         self._wire_policy_repositories()
 
@@ -198,6 +237,18 @@ class QualCoderApp:
             session=self._ctx.session,
         )
         self._screens["files"].set_viewmodel(file_manager_viewmodel)
+
+        # Restart CasesSignalBridge for the new project (created in __init__)
+        self._cases_signal_bridge.start()
+        case_manager_viewmodel = CaseManagerViewModel(
+            case_repo=self._ctx.cases_context.case_repo,
+            state=self._ctx.state,
+            event_bus=self._ctx.event_bus,
+            cases_ctx=self._ctx.cases_context,
+            signal_bridge=self._cases_signal_bridge,
+            session=self._ctx.session,
+        )
+        self._screens["cases"].set_viewmodel(case_manager_viewmodel)
 
         # Create ExchangeCoordinator + ViewModel for import/export in FileManager
         from src.contexts.exchange.presentation.coordinator import ExchangeCoordinator
@@ -249,13 +300,22 @@ class QualCoderApp:
             text_coding_viewmodel = TextCodingViewModel(
                 controller=coding_coordinator,
                 signal_bridge=self._coding_signal_bridge,
+                source_repo=self._ctx.sources_context.source_repo,
             )
             self._screens["coding"].set_viewmodel(text_coding_viewmodel)
 
+            # Disconnect previous lambda connection to avoid leak on re-wire
+            if self._code_created_connection is not None:
+                with contextlib.suppress(RuntimeError):
+                    self._screens["coding"].code_created.disconnect(
+                        self._code_created_connection
+                    )
+
             # Connect "N" key (new code) to show CreateCodeDialog
-            self._screens["coding"].code_created.connect(
-                lambda _: self._on_show_create_code_dialog(text_coding_viewmodel)
+            self._code_created_connection = lambda _: self._on_show_create_code_dialog(
+                text_coding_viewmodel
             )
+            self._screens["coding"].code_created.connect(self._code_created_connection)
 
         # Create VersionControlViewModel for history screen
         if self._ctx.projects_context and self._ctx.state.project:
@@ -392,6 +452,12 @@ class QualCoderApp:
     def _cleanup(self):
         """Clean up resources on app exit."""
         self._mcp_server.stop()
+        # Stop all signal bridges
+        self._project_signal_bridge.stop()
+        self._coding_signal_bridge.stop()
+        self._storage_signal_bridge.stop()
+        if hasattr(self, "_cases_signal_bridge") and self._cases_signal_bridge:
+            self._cases_signal_bridge.stop()
         self._ctx.stop()
 
     def run(self) -> int:

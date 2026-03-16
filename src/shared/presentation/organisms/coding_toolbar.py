@@ -227,6 +227,10 @@ class CodingToolbar(QFrame):
             if media_type in self._media_tabs:
                 self._media_tabs[media_type].set_active(True)
 
+    def focus_search(self):
+        """Focus the search box input."""
+        self._search.focus_search()
+
     # Legacy methods for backwards compatibility
     def set_navigation(self, current: int, total: int):
         """Update the navigation display (no-op in simplified layout)."""

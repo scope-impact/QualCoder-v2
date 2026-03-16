@@ -27,6 +27,7 @@ from design_system import (
     ColorPalette,
     Icon,
     PanelHeader,
+    SearchBox,
     get_colors,
 )
 
@@ -95,9 +96,26 @@ class CodesPanel(QFrame):
             tooltip="Add code",
             on_click=lambda: self.add_code_clicked.emit(),
         )
-        header.add_action("mdi6.magnify", tooltip="Search codes")
-        header.add_action("mdi6.unfold-more-horizontal", tooltip="Expand all")
+        header.add_action(
+            "mdi6.magnify",
+            tooltip="Search codes",
+            on_click=self._toggle_search,
+        )
+        header.add_action(
+            "mdi6.unfold-more-horizontal",
+            tooltip="Expand all",
+            on_click=self.expand_all,
+        )
         layout.addWidget(header)
+
+        # Search box (hidden by default, toggled by magnify button)
+        self._search_box = SearchBox(
+            placeholder="Filter codes...",
+            colors=self._colors,
+        )
+        self._search_box.setVisible(False)
+        self._search_box.text_changed.connect(self.set_filter_text)
+        layout.addWidget(self._search_box)
 
         # Code tree
         self._code_tree = CodeTree(colors=self._colors)
@@ -257,6 +275,17 @@ class CodesPanel(QFrame):
         """Handle code click event."""
         self._selected_code = {"id": code_id}
         self.code_selected.emit(self._selected_code)
+
+    def _toggle_search(self):
+        """Toggle visibility of the search box and focus it when shown."""
+        is_visible = self._search_box.isVisible()
+        self._search_box.setVisible(not is_visible)
+        if not is_visible:
+            self._search_box.focus_search()
+        else:
+            # Clear filter when hiding search
+            self._search_box.clear()
+            self.set_filter_text("")
 
     def get_selected_code(self) -> dict[str, Any]:
         """Get the currently selected code data."""
