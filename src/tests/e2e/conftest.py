@@ -460,13 +460,21 @@ def wired_app(qapp, colors, tmp_path):
     app._dialog_service = DialogService(app._ctx)
 
     # Create and start signal bridges (same as main.py __init__)
+    from src.contexts.cases.interface.signal_bridge import CasesSignalBridge
+    from src.contexts.storage.interface.signal_bridge import StorageSignalBridge
+
     app._project_signal_bridge = ProjectSignalBridge.instance(app._ctx.event_bus)
     app._project_signal_bridge.start()
     app._coding_signal_bridge = CodingSignalBridge.instance(app._ctx.event_bus)
     app._coding_signal_bridge.start()
+    app._storage_signal_bridge = StorageSignalBridge.instance(app._ctx.event_bus)
+    app._storage_signal_bridge.start()
+    app._cases_signal_bridge = CasesSignalBridge.instance(app._ctx.event_bus)
+    app._cases_signal_bridge.start()
     app._shell = None
     app._screens = {}
     app._current_project_path = None
+    app._code_created_connection = None
 
     # Create and open test project (this initializes bounded contexts)
     project_path = tmp_path / "test_project.qda"

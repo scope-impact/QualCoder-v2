@@ -41,7 +41,9 @@ def fresh_app(qapp, colors):
     """
     Create a QualCoderApp with NO project open (real startup state).
     """
+    from src.contexts.cases.interface.signal_bridge import CasesSignalBridge
     from src.contexts.coding.interface.signal_bridge import CodingSignalBridge
+    from src.contexts.storage.interface.signal_bridge import StorageSignalBridge
     from src.main import QualCoderApp
     from src.shared.infra.app_context import create_app_context
     from src.shared.infra.signal_bridge.projects import ProjectSignalBridge
@@ -56,9 +58,14 @@ def fresh_app(qapp, colors):
     app._project_signal_bridge.start()
     app._coding_signal_bridge = CodingSignalBridge.instance(app._ctx.event_bus)
     app._coding_signal_bridge.start()
+    app._storage_signal_bridge = StorageSignalBridge.instance(app._ctx.event_bus)
+    app._storage_signal_bridge.start()
+    app._cases_signal_bridge = CasesSignalBridge.instance(app._ctx.event_bus)
+    app._cases_signal_bridge.start()
     app._shell = None
     app._screens = {}
     app._current_project_path = None
+    app._code_created_connection = None
 
     yield app
 
@@ -75,8 +82,11 @@ def app_instance(qapp, colors):
 
     from sqlalchemy import create_engine
 
+    from src.contexts.cases.interface.signal_bridge import CasesSignalBridge
+    from src.contexts.coding.interface.signal_bridge import CodingSignalBridge
     from src.contexts.projects.core.entities import Project, ProjectId
     from src.contexts.projects.infra.schema import create_all_contexts
+    from src.contexts.storage.interface.signal_bridge import StorageSignalBridge
     from src.main import QualCoderApp
     from src.shared.infra.app_context import (
         CasesContext,
@@ -113,9 +123,16 @@ def app_instance(qapp, colors):
 
         app._project_signal_bridge = ProjectSignalBridge.instance(app._ctx.event_bus)
         app._project_signal_bridge.start()
+        app._coding_signal_bridge = CodingSignalBridge.instance(app._ctx.event_bus)
+        app._coding_signal_bridge.start()
+        app._storage_signal_bridge = StorageSignalBridge.instance(app._ctx.event_bus)
+        app._storage_signal_bridge.start()
+        app._cases_signal_bridge = CasesSignalBridge.instance(app._ctx.event_bus)
+        app._cases_signal_bridge.start()
         app._shell = None
         app._screens = {}
         app._current_project_path = None
+        app._code_created_connection = None
 
         yield app
 
