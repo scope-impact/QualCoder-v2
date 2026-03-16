@@ -250,16 +250,21 @@ class SQLiteCaseRepository:
     def _save_attributes(
         self, case_id: CaseId, attributes: tuple[CaseAttribute, ...]
     ) -> None:
-        """Save case attributes (replace all)."""
-        # Delete existing attributes
-        self._conn.execute(
-            delete(cas_attribute).where(cas_attribute.c.case_id == case_id.value)
-        )
+        """Save case attributes (replace all).
 
-        # Insert new attributes
-        for attr in attributes:
-            values = self._attribute_to_values(case_id, attr)
-            self._conn.execute(cas_attribute.insert().values(**values))
+        Uses a savepoint so that if any insert fails, the delete is rolled back
+        and existing attributes are preserved.
+        """
+        with self._conn.begin_nested():
+            # Delete existing attributes
+            self._conn.execute(
+                delete(cas_attribute).where(cas_attribute.c.case_id == case_id.value)
+            )
+
+            # Insert new attributes
+            for attr in attributes:
+                values = self._attribute_to_values(case_id, attr)
+                self._conn.execute(cas_attribute.insert().values(**values))
 
     def _save_source_links(self, case_id: CaseId, source_ids: tuple[str, ...]) -> None:
         """Save source links for a case."""
