@@ -30,6 +30,9 @@ def is_valid_folder_name(name: str) -> bool:
         and is_within_length(name, 1, 255)
         and "/" not in name
         and "\\" not in name
+        and name not in (".", "..")
+        and "\0" not in name
+        and name.strip() != ""
     )
 
 
