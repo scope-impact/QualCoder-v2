@@ -81,9 +81,17 @@ def move_code_to_category(
 
     # Update entity
     code = code_repo.get_by_id(code_id)
-    if code:
-        updated_code = code.with_category(event.new_category_id)
-        code_repo.save(updated_code)
+    if code is None:
+        logger.error(
+            "move_code_to_category failed: code not found after validation, code_id=%s",
+            code_id,
+        )
+        return OperationResult.fail(
+            error="Code not found after validation",
+            error_code="CODE_NOT_FOUND",
+        )
+    updated_code = code.with_category(event.new_category_id)
+    code_repo.save(updated_code)
 
     event_bus.publish(event)
 

@@ -48,7 +48,11 @@ def is_valid_code_name(name: str) -> bool:
     - Not empty or whitespace-only
     - Between 1 and MAX_CODE_NAME_LENGTH characters
     """
-    return is_non_empty_string(name) and is_within_length(name, 1, MAX_CODE_NAME_LENGTH)
+    return (
+        is_non_empty_string(name)
+        and is_within_length(name, 1, MAX_CODE_NAME_LENGTH)
+        and len(name.encode("utf-8")) <= 400
+    )
 
 
 def is_code_name_unique(
@@ -140,7 +144,11 @@ def is_valid_category_name(name: str) -> bool:
     - Not empty or whitespace-only
     - Between 1 and 100 characters
     """
-    return is_non_empty_string(name) and is_within_length(name, 1, 100)
+    return (
+        is_non_empty_string(name)
+        and is_within_length(name, 1, 100)
+        and len(name.encode("utf-8")) <= 400
+    )
 
 
 def is_category_name_unique(
@@ -200,6 +208,30 @@ def is_category_hierarchy_valid(
         new_parent_id=new_parent_id,
         get_parent=get_parent,
     )
+
+
+def would_create_cycle(
+    category_id: CategoryId,
+    new_parent_id: CategoryId | None,
+    existing_categories: Iterable[Category],
+) -> bool:
+    """
+    Check if setting new_parent_id as parent of category_id would create a cycle.
+
+    Delegates to the shared ``is_acyclic_hierarchy`` utility.
+
+    Args:
+        category_id: The category being moved
+        new_parent_id: The proposed new parent (None = root)
+        existing_categories: All categories for parent lookup
+
+    Returns:
+        True if a cycle would be created, False otherwise
+    """
+    from src.shared.core.validation import is_acyclic_hierarchy
+
+    parent_map = {cat.id: cat.parent_id for cat in existing_categories}
+    return not is_acyclic_hierarchy(category_id, new_parent_id, parent_map.get)
 
 
 def can_category_be_deleted(

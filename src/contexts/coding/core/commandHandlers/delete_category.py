@@ -72,10 +72,20 @@ def delete_category(
 
     event: CategoryDeleted = result
 
+    # Verify category still exists before cascade operations
+    category_check = category_repo.get_by_id(category_id)
+    if category_check is None:
+        logger.error(
+            "delete_category failed: category not found, category_id=%s", category_id
+        )
+        return OperationResult.fail(
+            error="Category not found",
+            error_code="CATEGORY_NOT_FOUND",
+        )
+
     # Handle orphaned codes + delete category, then commit via session
     if command.orphan_strategy == "move_to_parent":
-        category = category_repo.get_by_id(category_id)
-        parent_id = category.parent_id if category else None
+        parent_id = category_check.parent_id
         for code in code_repo.get_by_category(category_id):
             updated_code = code.with_category(parent_id)
             code_repo.save(updated_code)

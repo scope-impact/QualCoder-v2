@@ -230,7 +230,15 @@ def _apply_single_code(
         importance=op.importance,
         owner=event.owner,
     )
-    segment_repo.save(segment)
+    try:
+        segment_repo.save(segment)
+    except Exception as e:
+        return BatchOperationResult(
+            index=index,
+            success=False,
+            error=str(e),
+            error_code="BATCH_APPLY_CODES/SAVE_FAILED",
+        )
 
     event_bus.publish(event)
 

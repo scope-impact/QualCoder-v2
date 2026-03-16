@@ -131,6 +131,16 @@ class CodeNotRenamed(FailureEvent):
             new_name=new_name,
         )
 
+    @classmethod
+    def same_name(cls, code_id: CodeId) -> CodeNotRenamed:
+        """New name is the same as the current name (no-op)."""
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            event_type="CODE_NOT_RENAMED/SAME_NAME",
+            code_id=code_id,
+        )
+
     @property
     def message(self) -> str:
         """Human-readable error message."""
@@ -143,6 +153,8 @@ class CodeNotRenamed(FailureEvent):
                 return f"Code name exceeds maximum length of 100 characters (got {len(self.new_name) if self.new_name else 0})"
             case "DUPLICATE_NAME":
                 return f"Code name '{self.new_name}' already exists"
+            case "SAME_NAME":
+                return "New name is the same as the current name"
             case _:
                 return super().message
 
@@ -407,6 +419,16 @@ class CategoryNotRenamed(FailureEvent):
             new_name=new_name,
         )
 
+    @classmethod
+    def same_name(cls, category_id: CategoryId) -> CategoryNotRenamed:
+        """New name is the same as the current name (no-op)."""
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            event_type="CATEGORY_NOT_RENAMED/SAME_NAME",
+            category_id=category_id,
+        )
+
     @property
     def message(self) -> str:
         """Human-readable error message."""
@@ -417,6 +439,8 @@ class CategoryNotRenamed(FailureEvent):
                 return "Category name cannot be empty"
             case "DUPLICATE_NAME":
                 return f"Category name '{self.new_name}' already exists"
+            case "SAME_NAME":
+                return "New name is the same as the current name"
             case _:
                 return super().message
 
@@ -511,6 +535,15 @@ class SegmentNotCoded(FailureEvent):
             end=end,
         )
 
+    @classmethod
+    def invalid_importance(cls, importance: int) -> SegmentNotCoded:  # noqa: ARG003
+        """Importance value is not valid (must be 0, 1, or 2)."""
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            event_type="SEGMENT_NOT_CODED/INVALID_IMPORTANCE",
+        )
+
     @property
     def message(self) -> str:
         """Human-readable error message."""
@@ -523,6 +556,8 @@ class SegmentNotCoded(FailureEvent):
                 return f"Position [{self.start}:{self.end}] invalid for source of length {self.source_length}"
             case "OVERLAPPING_SEGMENT":
                 return f"Code {self.code_id.value if self.code_id else 'unknown'} already applied to an overlapping range [{self.start}:{self.end}] on this source"
+            case "INVALID_IMPORTANCE":
+                return "Importance must be 0 (normal), 1 (important), or 2 (very important)"
             case _:
                 return super().message
 
@@ -696,6 +731,15 @@ class AVSegmentNotCoded(FailureEvent):
             end_ms=end_ms,
         )
 
+    @classmethod
+    def invalid_importance(cls, importance: int) -> AVSegmentNotCoded:  # noqa: ARG003
+        """Importance value is not valid (must be 0, 1, or 2)."""
+        return cls(
+            event_id=cls._generate_id(),
+            occurred_at=cls._now(),
+            event_type="AV_SEGMENT_NOT_CODED/INVALID_IMPORTANCE",
+        )
+
     @property
     def message(self) -> str:
         match self.reason:
@@ -707,6 +751,8 @@ class AVSegmentNotCoded(FailureEvent):
                 return f"Time range [{self.start_ms}:{self.end_ms}] is invalid"
             case "OVERLAPPING_SEGMENT":
                 return f"Code already applied to overlapping range [{self.start_ms}:{self.end_ms}]"
+            case "INVALID_IMPORTANCE":
+                return "Importance must be 0 (normal), 1 (important), or 2 (very important)"
             case _:
                 return super().message
 
