@@ -13,11 +13,9 @@ from dataclasses import dataclass
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
-    QDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
-    QPushButton,
     QVBoxLayout,
 )
 
@@ -25,9 +23,10 @@ from design_system import (
     RADIUS,
     SPACING,
     TYPOGRAPHY,
+    BaseStyledDialog,
     ColorPalette,
+    DialogConfig,
     Icon,
-    get_colors,
 )
 
 
@@ -41,7 +40,7 @@ class DeleteSourceInfo:
     code_count: int
 
 
-class DeleteSourceDialog(QDialog):
+class DeleteSourceDialog(BaseStyledDialog):
     """
     Confirmation dialog for deleting sources.
 
@@ -61,99 +60,47 @@ class DeleteSourceDialog(QDialog):
         colors: ColorPalette | None = None,
         parent=None,
     ):
-        super().__init__(parent)
-        self._colors = colors or get_colors()
         self._sources = sources
+        count = len(sources)
+        title = f"Delete {count} source{'s' if count != 1 else ''}?"
 
-        self.setWindowTitle("Delete Sources")
-        self.setModal(True)
-        self.setMinimumWidth(450)
-
-        self._setup_ui()
-
-    def _setup_ui(self):
-        """Build the dialog UI."""
-        self.setStyleSheet(f"""
-            QDialog {{
-                background-color: {self._colors.surface};
-            }}
-        """)
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
-
-        # Header with warning icon
-        self._setup_header(layout)
-
-        # Content
-        content_frame = QFrame()
-        content_layout = QVBoxLayout(content_frame)
-        content_layout.setContentsMargins(
-            SPACING.lg, SPACING.lg, SPACING.lg, SPACING.lg
+        super().__init__(
+            DialogConfig(
+                title=title,
+                icon_name="mdi6.alert-circle",
+                icon_size=32,
+                action_text="Delete",
+                variant="destructive",
+                action_initially_enabled=False,
+                min_size=(450, 300),
+            ),
+            colors=colors,
+            parent=parent,
         )
-        content_layout.setSpacing(SPACING.md)
+
+    def _build_body(self, body_layout: QVBoxLayout) -> None:
+        body_layout.setSpacing(SPACING.md)
 
         # Warning message
-        self._setup_warning(content_layout)
+        self._setup_warning(body_layout)
 
         # Source list
-        self._setup_source_list(content_layout)
+        self._setup_source_list(body_layout)
 
         # Confirmation checkbox
-        self._setup_confirmation(content_layout)
-
-        layout.addWidget(content_frame)
-
-        # Footer with buttons
-        self._setup_footer(layout)
-
-    def _setup_header(self, parent_layout: QVBoxLayout):
-        """Create dialog header with warning icon."""
-        header = QFrame()
-        header.setFixedHeight(64)
-        header.setStyleSheet(f"""
-            QFrame {{
-                background-color: {self._colors.error}15;
-                border-bottom: 1px solid {self._colors.border};
-            }}
-        """)
-
-        header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(SPACING.lg, 0, SPACING.lg, 0)
-
-        # Warning icon
-        icon = Icon("mdi6.alert-circle", size=32, color=self._colors.error)
-
-        # Title
-        count = len(self._sources)
-        title_text = f"Delete {count} source{'s' if count != 1 else ''}?"
-        title = QLabel(title_text)
-        title.setStyleSheet(f"""
-            QLabel {{
-                color: {self._colors.error};
-                font-size: {TYPOGRAPHY.text_lg}px;
-                font-weight: {TYPOGRAPHY.weight_bold};
-            }}
-        """)
-
-        header_layout.addWidget(icon)
-        header_layout.addSpacing(SPACING.sm)
-        header_layout.addWidget(title)
-        header_layout.addStretch()
-
-        parent_layout.addWidget(header)
+        self._setup_confirmation(body_layout)
 
     def _setup_warning(self, parent_layout: QVBoxLayout):
         """Create warning message about coded segments (AC #2)."""
+        c = self._colors
         total_codes = sum(s.code_count for s in self._sources)
 
         if total_codes > 0:
             warning_frame = QFrame()
             warning_frame.setStyleSheet(f"""
                 QFrame {{
-                    background-color: {self._colors.warning}15;
-                    border: 1px solid {self._colors.warning}50;
+                    background-color: {c.warning}15;
+                    border: 1px solid {c.warning}50;
                     border-radius: {RADIUS.md}px;
                 }}
             """)
@@ -163,7 +110,7 @@ class DeleteSourceDialog(QDialog):
                 SPACING.md, SPACING.sm, SPACING.md, SPACING.sm
             )
 
-            icon = Icon("mdi6.alert", size=20, color=self._colors.warning)
+            icon = Icon("mdi6.alert", size=20, color=c.warning)
 
             text = QLabel(
                 f"Warning: This will permanently delete {total_codes} coded segment{'s' if total_codes != 1 else ''}."
@@ -171,7 +118,7 @@ class DeleteSourceDialog(QDialog):
             text.setWordWrap(True)
             text.setStyleSheet(f"""
                 QLabel {{
-                    color: {self._colors.text_primary};
+                    color: {c.text_primary};
                     font-size: {TYPOGRAPHY.text_sm}px;
                 }}
             """)
@@ -184,10 +131,12 @@ class DeleteSourceDialog(QDialog):
 
     def _setup_source_list(self, parent_layout: QVBoxLayout):
         """Create list of sources to be deleted."""
+        c = self._colors
+
         label = QLabel("The following sources will be deleted:")
         label.setStyleSheet(f"""
             QLabel {{
-                color: {self._colors.text_secondary};
+                color: {c.text_secondary};
                 font-size: {TYPOGRAPHY.text_sm}px;
             }}
         """)
@@ -196,8 +145,8 @@ class DeleteSourceDialog(QDialog):
         list_frame = QFrame()
         list_frame.setStyleSheet(f"""
             QFrame {{
-                background-color: {self._colors.surface_light};
-                border: 1px solid {self._colors.border};
+                background-color: {c.surface_light};
+                border: 1px solid {c.border};
                 border-radius: {RADIUS.md}px;
             }}
         """)
@@ -216,7 +165,7 @@ class DeleteSourceDialog(QDialog):
             more_label = QLabel(f"... and {len(self._sources) - 5} more")
             more_label.setStyleSheet(f"""
                 QLabel {{
-                    color: {self._colors.text_secondary};
+                    color: {c.text_secondary};
                     font-size: {TYPOGRAPHY.text_xs}px;
                     padding: 4px 8px;
                 }}
@@ -227,6 +176,7 @@ class DeleteSourceDialog(QDialog):
 
     def _create_source_row(self, source: DeleteSourceInfo) -> QFrame:
         """Create a row showing source info."""
+        c = self._colors
         row = QFrame()
         row_layout = QHBoxLayout(row)
         row_layout.setContentsMargins(SPACING.sm, 4, SPACING.sm, 4)
@@ -242,7 +192,7 @@ class DeleteSourceDialog(QDialog):
         name = QLabel(source.name)
         name.setStyleSheet(f"""
             QLabel {{
-                color: {self._colors.text_primary};
+                color: {c.text_primary};
                 font-size: {TYPOGRAPHY.text_sm}px;
             }}
         """)
@@ -253,8 +203,8 @@ class DeleteSourceDialog(QDialog):
             badge = QLabel(f"{source.code_count} codes")
             badge.setStyleSheet(f"""
                 QLabel {{
-                    background-color: {self._colors.warning}20;
-                    color: {self._colors.warning};
+                    background-color: {c.warning}20;
+                    color: {c.warning};
                     padding: 2px 6px;
                     border-radius: {RADIUS.sm}px;
                     font-size: {TYPOGRAPHY.text_xs}px;
@@ -266,10 +216,11 @@ class DeleteSourceDialog(QDialog):
 
     def _setup_confirmation(self, parent_layout: QVBoxLayout):
         """Create confirmation checkbox."""
+        c = self._colors
         self._confirm_checkbox = QCheckBox("I understand this action cannot be undone")
         self._confirm_checkbox.setStyleSheet(f"""
             QCheckBox {{
-                color: {self._colors.text_primary};
+                color: {c.text_primary};
                 font-size: {TYPOGRAPHY.text_sm}px;
                 spacing: {SPACING.sm}px;
             }}
@@ -282,105 +233,20 @@ class DeleteSourceDialog(QDialog):
 
         parent_layout.addWidget(self._confirm_checkbox)
 
-    def _setup_footer(self, parent_layout: QVBoxLayout):
-        """Create footer with action buttons."""
-        footer = QFrame()
-        footer.setFixedHeight(64)
-        footer.setStyleSheet(f"""
-            QFrame {{
-                background-color: {self._colors.surface_light};
-                border-top: 1px solid {self._colors.border};
-            }}
-        """)
-
-        footer_layout = QHBoxLayout(footer)
-        footer_layout.setContentsMargins(SPACING.lg, 0, SPACING.lg, 0)
-
-        footer_layout.addStretch()
-
-        # Cancel button
-        cancel_btn = QPushButton("Cancel")
-        cancel_btn.setStyleSheet(self._button_style(secondary=True))
-        cancel_btn.clicked.connect(self._on_cancel)
-        footer_layout.addWidget(cancel_btn)
-
-        # Delete button
-        self._delete_btn = QPushButton("Delete")
-        self._delete_btn.setEnabled(False)  # Disabled until confirmed
-        self._delete_btn.setStyleSheet(self._delete_button_style())
-        self._delete_btn.clicked.connect(self._on_delete)
-        footer_layout.addWidget(self._delete_btn)
-
-        parent_layout.addWidget(footer)
-
     def _on_confirm_changed(self, state: int):
         """Handle confirmation checkbox change."""
-        self._delete_btn.setEnabled(state == Qt.CheckState.Checked.value)
+        self.set_action_enabled(state == Qt.CheckState.Checked.value)
 
-    def _on_delete(self):
+    def _on_action_clicked(self):
         """Handle delete button click."""
         source_ids = [s.id for s in self._sources]
         self.delete_confirmed.emit(source_ids)
         self.accept()
 
-    def _on_cancel(self):
-        """Handle cancel button click."""
+    def reject(self):
+        """Handle cancel."""
         self.cancel_clicked.emit()
-        self.reject()
-
-    def _button_style(self, secondary: bool = False) -> str:
-        """Return stylesheet for buttons."""
-        if secondary:
-            return f"""
-                QPushButton {{
-                    background-color: transparent;
-                    color: {self._colors.text_secondary};
-                    border: 1px solid {self._colors.border};
-                    border-radius: {RADIUS.md}px;
-                    padding: {SPACING.sm}px {SPACING.lg}px;
-                    font-size: {TYPOGRAPHY.text_sm}px;
-                    font-weight: {TYPOGRAPHY.weight_medium};
-                }}
-                QPushButton:hover {{
-                    background-color: {self._colors.surface_light};
-                }}
-            """
-        return f"""
-            QPushButton {{
-                background-color: {self._colors.primary};
-                color: white;
-                border: none;
-                border-radius: {RADIUS.md}px;
-                padding: {SPACING.sm}px {SPACING.lg}px;
-                font-size: {TYPOGRAPHY.text_sm}px;
-                font-weight: {TYPOGRAPHY.weight_medium};
-            }}
-            QPushButton:hover {{
-                background-color: {self._colors.primary_light};
-            }}
-        """
-
-    def _delete_button_style(self) -> str:
-        """Return stylesheet for delete button."""
-        return f"""
-            QPushButton {{
-                background-color: {self._colors.error};
-                color: white;
-                border: none;
-                border-radius: {RADIUS.md}px;
-                padding: {SPACING.sm}px {SPACING.lg}px;
-                font-size: {TYPOGRAPHY.text_sm}px;
-                font-weight: {TYPOGRAPHY.weight_medium};
-            }}
-            QPushButton:hover {{
-                background-color: {self._colors.error};
-                opacity: 0.9;
-            }}
-            QPushButton:disabled {{
-                background-color: {self._colors.border};
-                color: {self._colors.text_secondary};
-            }}
-        """
+        super().reject()
 
     def _get_type_icon(self, source_type: str) -> str:
         """Get icon name for source type."""
@@ -395,11 +261,12 @@ class DeleteSourceDialog(QDialog):
 
     def _get_type_color(self, source_type: str) -> str:
         """Get color for source type."""
+        c = self._colors
         colors = {
-            "text": self._colors.file_text,
-            "audio": self._colors.file_audio,
-            "video": self._colors.file_video,
-            "image": self._colors.file_image,
-            "pdf": self._colors.file_pdf,
+            "text": c.file_text,
+            "audio": c.file_audio,
+            "video": c.file_video,
+            "image": c.file_image,
+            "pdf": c.file_pdf,
         }
-        return colors.get(source_type, self._colors.text_secondary)
+        return colors.get(source_type, c.text_secondary)

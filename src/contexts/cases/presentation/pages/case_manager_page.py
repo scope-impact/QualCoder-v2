@@ -166,8 +166,10 @@ class CaseManagerPage(QWidget):
         self._case_table.edit_case.connect(self.edit_case.emit)
 
         # Empty state signals
-        self._empty_state.import_clicked.connect(self.create_case_clicked.emit)
-        self._empty_state.link_clicked.connect(self.import_clicked.emit)
+        # EmptyState primary button ("Import Files") -> page import action
+        self._empty_state.import_clicked.connect(self.import_clicked.emit)
+        # EmptyState secondary button ("Link External Files") -> page create case action
+        self._empty_state.link_clicked.connect(self.create_case_clicked.emit)
 
     def _on_filter_changed(self, filter_type: str | None):
         """Handle filter change from stats row."""
