@@ -258,6 +258,9 @@ from .spinner import LoadingIndicator, LoadingOverlay, SkeletonLoader, Spinner
 # Stat Card
 from .stat_card import MiniStatCard, StatCard, StatCardRow
 
+# Styled Dialog
+from .styled_dialog import BaseStyledDialog, DialogConfig
+
 # Stylesheet
 from .stylesheet import generate_stylesheet
 
@@ -507,6 +510,9 @@ __all__ = [
     "ImageAnnotation",
     "AnnotationMode",
     "AnnotationToolbar",
+    # Styled Dialog
+    "BaseStyledDialog",
+    "DialogConfig",
     # PDF Viewer
     "PDFPageViewer",
     "PDFGraphicsView",

@@ -27,9 +27,11 @@ from src.contexts.coding.core.events import (
     CodeCreated,
     CodeDeleted,
     CodeMemoUpdated,
+    CodeMovedToCategory,
     CodeRenamed,
     CodesMerged,
     SegmentCoded,
+    SegmentMemoUpdated,
     SegmentUncoded,
 )
 from src.shared.infra.signal_bridge.base import BaseSignalBridge, EventConverter
@@ -232,6 +234,60 @@ class SegmentUncodedConverter(EventConverter[SegmentUncoded, SegmentPayload]):
         )
 
 
+@dataclass(frozen=True)
+class CodeMovedPayload:
+    """Payload for code moved to category signal."""
+
+    event_type: str
+    code_id: int
+    old_category_id: int | None
+    new_category_id: int | None
+    timestamp: datetime = field(default_factory=_now)
+
+
+class CodeMovedToCategoryConverter(
+    EventConverter[CodeMovedToCategory, CodeMovedPayload]
+):
+    """Convert CodeMovedToCategory event to CodeMovedPayload."""
+
+    def convert(self, event: CodeMovedToCategory) -> CodeMovedPayload:
+        return CodeMovedPayload(
+            event_type="code_moved_to_category",
+            code_id=_extract_int(event.code_id),
+            old_category_id=_extract_int(event.old_category_id)
+            if event.old_category_id
+            else None,
+            new_category_id=_extract_int(event.new_category_id)
+            if event.new_category_id
+            else None,
+        )
+
+
+@dataclass(frozen=True)
+class SegmentMemoPayload:
+    """Payload for segment memo updated signal."""
+
+    event_type: str
+    segment_id: int
+    old_memo: str | None
+    new_memo: str | None
+    timestamp: datetime = field(default_factory=_now)
+
+
+class SegmentMemoUpdatedConverter(
+    EventConverter[SegmentMemoUpdated, SegmentMemoPayload]
+):
+    """Convert SegmentMemoUpdated event to SegmentMemoPayload."""
+
+    def convert(self, event: SegmentMemoUpdated) -> SegmentMemoPayload:
+        return SegmentMemoPayload(
+            event_type="segment_memo_updated",
+            segment_id=_extract_int(event.segment_id),
+            old_memo=event.old_memo,
+            new_memo=event.new_memo,
+        )
+
+
 # =============================================================================
 # Coding Signal Bridge
 # =============================================================================
@@ -260,6 +316,7 @@ class CodingSignalBridge(BaseSignalBridge):
     # Segment signals
     segment_coded = Signal(object)
     segment_uncoded = Signal(object)
+    segment_memo_updated = Signal(object)
 
     def _get_context_name(self) -> str:
         """Return the context name for activity logging."""
@@ -298,6 +355,11 @@ class CodingSignalBridge(BaseSignalBridge):
             CodesMergedConverter(),
             "codes_merged",
         )
+        self.register_converter(
+            "coding.code_moved_to_category",
+            CodeMovedToCategoryConverter(),
+            "code_moved",
+        )
 
         # Category events
         self.register_converter(
@@ -321,4 +383,9 @@ class CodingSignalBridge(BaseSignalBridge):
             "coding.segment_uncoded",
             SegmentUncodedConverter(),
             "segment_uncoded",
+        )
+        self.register_converter(
+            "coding.segment_memo_updated",
+            SegmentMemoUpdatedConverter(),
+            "segment_memo_updated",
         )

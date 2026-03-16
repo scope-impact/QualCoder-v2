@@ -90,6 +90,11 @@ class SearchBox(QFrame):
     def clear(self):
         self._input.clear()
 
+    def focus_search(self):
+        """Focus the search input and select all text."""
+        self._input.setFocus()
+        self._input.selectAll()
+
 
 class Select(QComboBox):
     """

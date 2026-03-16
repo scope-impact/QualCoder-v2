@@ -36,14 +36,25 @@ from src.shared.infra.telemetry import traced
 from src.shared.presentation.dto import (
     CodeCategoryDTO,
     CodeDTO,
+    FileDTO,
     NavigationDTO,
     SelectedCodeDTO,
     TextCodingDataDTO,
 )
 
 if TYPE_CHECKING:
+    from typing import Protocol as TypingProtocol
+
     from src.contexts.coding.core.entities import Code, TextSegment
+    from src.contexts.sources.core.entities import Source
     from src.shared.common.operation_result import OperationResult
+    from src.shared.common.types import SourceId
+
+    class SourceRepository(TypingProtocol):
+        """Protocol for source repository - allows any implementation."""
+
+        def get_all(self) -> list[Source]: ...
+        def get_by_id(self, source_id: SourceId) -> Source | None: ...
 
 
 class CodingProvider(Protocol):
@@ -93,6 +104,7 @@ class TextCodingViewModel(QObject):
         self,
         controller: CodingProvider,
         signal_bridge: CodingSignalBridge,
+        source_repo: SourceRepository | None = None,
         parent: QObject | None = None,
     ) -> None:
         """
@@ -101,11 +113,13 @@ class TextCodingViewModel(QObject):
         Args:
             controller: The coding provider (coordinator) for commands
             signal_bridge: The signal bridge for reactive updates
+            source_repo: Optional source repository for populating the files list
             parent: Optional Qt parent
         """
         super().__init__(parent)
         self._controller = controller
         self._signal_bridge = signal_bridge
+        self._source_repo = source_repo
 
         # Current state
         self._current_source_id: int | None = None
@@ -154,8 +168,9 @@ class TextCodingViewModel(QObject):
             Complete data bundle for the text coding screen
         """
         categories = self._build_categories_dto()
+        files = self._build_files_dto()
         return TextCodingDataDTO(
-            files=[],  # TODO: Load from sources context
+            files=files,
             categories=categories,
             document=None,
             document_stats=None,
@@ -315,6 +330,9 @@ class TextCodingViewModel(QObject):
                 example_text=None,
             )
             self.code_selection_changed.emit(dto)
+        else:
+            self._selected_code_id = None
+            self.error_occurred.emit("Code not found")
 
     def find_segment_at_position(
         self, source_id: int, start: int, end: int
@@ -404,6 +422,20 @@ class TextCodingViewModel(QObject):
     # =========================================================================
     # Private Helpers
     # =========================================================================
+
+    def _build_files_dto(self) -> list[FileDTO]:
+        """Build file DTOs from the source repository."""
+        if self._source_repo is None:
+            return []
+        sources = self._source_repo.get_all()
+        return [
+            FileDTO(
+                id=str(source.id.value),
+                name=source.name,
+                file_type=source.source_type.value,
+            )
+            for source in sources
+        ]
 
     def _emit_codes_changed(self) -> None:
         """Emit codes_changed with current codes."""

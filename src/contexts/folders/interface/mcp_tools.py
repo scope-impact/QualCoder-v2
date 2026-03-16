@@ -190,11 +190,19 @@ class FolderTools:
     def execute(self, tool_name: str, arguments: dict[str, Any]) -> Result:
         handler = self._handlers.get(tool_name)
         if handler is None:
-            return Failure(f"Unknown tool: {tool_name}")
+            return Failure(
+                OperationResult.fail(
+                    error=f"Unknown tool: {tool_name}", error_code="UNKNOWN_TOOL"
+                ).to_dict()
+            )
         try:
             return handler(arguments)
         except Exception as e:
-            return Failure(f"Tool execution error: {e!s}")
+            return Failure(
+                OperationResult.fail(
+                    error=f"Tool execution error: {e!s}", error_code="TOOL_ERROR"
+                ).to_dict()
+            )
 
     # ── Handlers ──────────────────────────────────────────────
 

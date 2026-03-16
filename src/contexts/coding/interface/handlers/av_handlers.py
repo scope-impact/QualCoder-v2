@@ -60,6 +60,20 @@ def handle_apply_av_code(
     if end_ms is None:
         return missing_param_error("APPLY_AV_CODE", "end_ms")
 
+    if int(start_ms) < 0:
+        return OperationResult.fail(
+            error="start_ms must be >= 0",
+            error_code="APPLY_AV_CODE/INVALID_PARAM",
+            suggestions=("Provide a non-negative start_ms value",),
+        ).to_dict()
+
+    if int(end_ms) <= int(start_ms):
+        return OperationResult.fail(
+            error="end_ms must be greater than start_ms",
+            error_code="APPLY_AV_CODE/INVALID_PARAM",
+            suggestions=("Provide an end_ms value greater than start_ms",),
+        ).to_dict()
+
     if ctx.code_repo is None:
         return no_context_error("APPLY_AV_CODE")
 

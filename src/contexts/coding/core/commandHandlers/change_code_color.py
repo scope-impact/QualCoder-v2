@@ -89,9 +89,17 @@ def change_code_color(
 
     # Update entity
     code = code_repo.get_by_id(code_id)
-    if code:
-        updated_code = code.with_color(event.new_color)
-        code_repo.save(updated_code)
+    if code is None:
+        logger.error(
+            "change_code_color failed: code not found after validation, code_id=%s",
+            code_id,
+        )
+        return OperationResult.fail(
+            error="Code not found after validation",
+            error_code="CODE_NOT_FOUND",
+        )
+    updated_code = code.with_color(event.new_color)
+    code_repo.save(updated_code)
 
     event_bus.publish(event)
 

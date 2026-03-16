@@ -122,7 +122,9 @@ class VersionControlViewModel(QObject):
                 message=commit.message,
                 timestamp=commit.date,
                 event_count=0,  # Could parse from message if needed
-                is_current=(i == 0),  # First is current
+                # git log returns commits in reverse chronological order,
+                # so the first entry (i == 0) is always the HEAD commit.
+                is_current=(i == 0),
             )
             snapshots.append(snapshot)
 

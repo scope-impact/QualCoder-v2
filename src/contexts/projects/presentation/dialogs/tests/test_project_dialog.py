@@ -48,8 +48,8 @@ class TestOpenProjectDialogInitialization:
         assert dialog.minimumWidth() >= 500
         assert dialog.minimumHeight() >= 400
         assert dialog.get_selected_path() == ""
-        assert dialog._open_btn.isEnabled() is False
-        assert dialog._cancel_btn.isEnabled() is True
+        assert dialog.action_button.isEnabled() is False
+        assert dialog.cancel_button.isEnabled() is True
         assert dialog._browse_btn.isEnabled() is True
 
         dialog.close()
@@ -108,12 +108,12 @@ class TestOpenProjectDialogRecentProjects:
         assert item1.data(Qt.ItemDataRole.UserRole) == "/path/to/analysis.qda"
 
         # Initially Open is disabled
-        assert dialog._open_btn.isEnabled() is False
+        assert dialog.action_button.isEnabled() is False
 
         # Click first item -> enables Open and sets path
         dialog._on_recent_clicked(item0)
         QApplication.processEvents()
-        assert dialog._open_btn.isEnabled() is True
+        assert dialog.action_button.isEnabled() is True
         assert dialog.get_selected_path() == "/path/to/research.qda"
 
         # Click second item -> changes path
@@ -133,7 +133,7 @@ class TestOpenProjectDialogRecentProjects:
         dialog._on_recent_clicked(item)
 
         assert dialog.get_selected_path() == ""
-        assert dialog._open_btn.isEnabled() is False
+        assert dialog.action_button.isEnabled() is False
 
         dialog.close()
 
@@ -157,7 +157,7 @@ class TestOpenProjectDialogSignals:
         # Open via button click
         item = dialog._recent_list.item(0)
         dialog._on_recent_clicked(item)
-        dialog._on_open()
+        dialog._on_action_clicked()
         QApplication.processEvents()
 
         assert spy.count() == 1
@@ -190,7 +190,7 @@ class TestOpenProjectDialogSignals:
         cancel_spy = QSignalSpy(dialog.cancel_clicked)
 
         dialog.show()
-        dialog._on_cancel()
+        dialog.reject()
         QApplication.processEvents()
 
         assert cancel_spy.count() == 1
@@ -237,7 +237,7 @@ class TestOpenProjectDialogBrowse:
 
         mock_file_dialog.assert_called_once()
         assert dialog._selected_path == "/selected/file.qda"
-        assert dialog._open_btn.isEnabled() is True
+        assert dialog.action_button.isEnabled() is True
         assert dialog.get_selected_path() == "/selected/file.qda"
 
         dialog.close()
@@ -258,7 +258,7 @@ class TestOpenProjectDialogBrowse:
         QApplication.processEvents()
 
         assert dialog._selected_path == original_path
-        assert dialog._open_btn.isEnabled() is False
+        assert dialog.action_button.isEnabled() is False
 
         dialog.close()
 
@@ -281,8 +281,8 @@ class TestCreateProjectDialogInitialization:
         assert dialog.minimumWidth() >= 500
         assert dialog.minimumHeight() >= 280
         assert dialog._location_input.text() == str(Path.home())
-        assert dialog._create_btn.isEnabled() is False
-        assert dialog._cancel_btn.isEnabled() is True
+        assert dialog.action_button.isEnabled() is False
+        assert dialog.cancel_button.isEnabled() is True
         assert dialog._location_btn.isEnabled() is True
         assert dialog._name_input.placeholderText() == "Enter project name..."
 
@@ -323,7 +323,7 @@ class TestCreateProjectDialogValidation:
             dialog._location_input.setText(actual_location)
             QApplication.processEvents()
 
-            assert dialog._create_btn.isEnabled() is expected_enabled
+            assert dialog.action_button.isEnabled() is expected_enabled
 
             dialog.close()
 
@@ -333,32 +333,32 @@ class TestCreateProjectDialogValidation:
             dialog = CreateProjectDialog(default_directory=tmpdir, colors=colors)
 
             # Initially disabled
-            assert dialog._create_btn.isEnabled() is False
+            assert dialog.action_button.isEnabled() is False
 
             # Enter valid name -> enabled
             dialog._name_input.setText("My Project")
             QApplication.processEvents()
-            assert dialog._create_btn.isEnabled() is True
+            assert dialog.action_button.isEnabled() is True
 
             # Clear name -> disabled
             dialog._name_input.setText("")
             QApplication.processEvents()
-            assert dialog._create_btn.isEnabled() is False
+            assert dialog.action_button.isEnabled() is False
 
             # Re-enter name
             dialog._name_input.setText("Project")
             QApplication.processEvents()
-            assert dialog._create_btn.isEnabled() is True
+            assert dialog.action_button.isEnabled() is True
 
             # Invalid location -> disabled
             dialog._location_input.setText("/nonexistent")
             QApplication.processEvents()
-            assert dialog._create_btn.isEnabled() is False
+            assert dialog.action_button.isEnabled() is False
 
             # Valid location -> enabled
             dialog._location_input.setText(tmpdir)
             QApplication.processEvents()
-            assert dialog._create_btn.isEnabled() is True
+            assert dialog.action_button.isEnabled() is True
 
             dialog.close()
 
@@ -476,7 +476,7 @@ class TestCreateProjectDialogSignals:
 
             dialog._name_input.setText("Test Project")
             dialog._location_input.setText(tmpdir)
-            dialog._on_create()
+            dialog._on_action_clicked()
             QApplication.processEvents()
 
             assert create_spy.count() == 1
@@ -493,7 +493,7 @@ class TestCreateProjectDialogSignals:
         dialog2 = CreateProjectDialog(colors=colors)
         cancel_spy = QSignalSpy(dialog2.cancel_clicked)
 
-        dialog2._on_cancel()
+        dialog2.reject()
         QApplication.processEvents()
 
         assert cancel_spy.count() == 1
@@ -563,7 +563,7 @@ class TestCreateProjectDialogResultAndGetters:
 
             dialog._name_input.setText("  Test Project  ")
             dialog._location_input.setText(tmpdir)
-            dialog._on_create()
+            dialog._on_action_clicked()
 
             assert dialog.result() == QDialog.DialogCode.Accepted
             assert dialog.get_project_name() == "Test Project"
@@ -575,7 +575,7 @@ class TestCreateProjectDialogResultAndGetters:
         dialog2 = CreateProjectDialog(colors=colors)
         dialog2.show()
 
-        dialog2._on_cancel()
+        dialog2.reject()
 
         assert dialog2.result() == QDialog.DialogCode.Rejected
 

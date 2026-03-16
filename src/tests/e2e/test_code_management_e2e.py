@@ -760,7 +760,7 @@ class TestCodeMemoDialog:
         signals = []
         code_memo_dialog.save_clicked.connect(lambda: signals.append(True))
         code_memo_dialog.set_content("Test memo content")
-        code_memo_dialog._on_save()
+        code_memo_dialog._on_action_clicked()
         QApplication.processEvents()
         assert len(signals) == 1
 
@@ -782,7 +782,7 @@ class TestCodeMemoDialog:
         code_memo_dialog.cancel_clicked.connect(lambda: cancel_signals.append(True))
 
         code_memo_dialog.set_content("Some unsaved content")
-        code_memo_dialog._on_cancel()
+        code_memo_dialog.reject()
         QApplication.processEvents()
         assert len(cancel_signals) == 1
         assert len(save_signals) == 0

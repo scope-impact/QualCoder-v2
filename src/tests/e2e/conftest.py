@@ -180,6 +180,15 @@ class MCPClient:
         self._http.close()
 
 
+def _get_free_port() -> int:
+    """Bind to port 0 to get an OS-assigned free port, then release it."""
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("localhost", 0))
+        return s.getsockname()[1]
+
+
 def _start_mcp_server_in_thread(mcp_server, port: int):
     """Start the MCP aiohttp server in a background thread with its own event loop."""
     import asyncio
@@ -236,11 +245,9 @@ def mcp_server(app_context):
             result = mcp_server.execute("create_code", {"name": "X", "color": "#FF0000"})
             assert result["success"]
     """
-    import random
-
     from src.shared.infra.mcp_server import MCPServerManager
 
-    port = random.randint(18000, 18999)
+    port = _get_free_port()
     server = MCPServerManager(ctx=app_context, port=port, debug=True)
     thread, loop = _start_mcp_server_in_thread(server, port)
 
@@ -431,6 +438,7 @@ def wired_app(qapp, colors, tmp_path):
     - Real in-memory database with schema
     - All signal bridges started
     - ViewModels wired to screens (via main.py's _wire_viewmodels)
+    - Asyncio event loop (mirrors production qasync loop)
     - Ready for user interaction simulation
 
     Flow tested:
@@ -460,13 +468,21 @@ def wired_app(qapp, colors, tmp_path):
     app._dialog_service = DialogService(app._ctx)
 
     # Create and start signal bridges (same as main.py __init__)
+    from src.contexts.cases.interface.signal_bridge import CasesSignalBridge
+    from src.contexts.storage.interface.signal_bridge import StorageSignalBridge
+
     app._project_signal_bridge = ProjectSignalBridge.instance(app._ctx.event_bus)
     app._project_signal_bridge.start()
     app._coding_signal_bridge = CodingSignalBridge.instance(app._ctx.event_bus)
     app._coding_signal_bridge.start()
+    app._storage_signal_bridge = StorageSignalBridge.instance(app._ctx.event_bus)
+    app._storage_signal_bridge.start()
+    app._cases_signal_bridge = CasesSignalBridge.instance(app._ctx.event_bus)
+    app._cases_signal_bridge.start()
     app._shell = None
     app._screens = {}
     app._current_project_path = None
+    app._code_created_connection = None
 
     # Create and open test project (this initializes bounded contexts)
     project_path = tmp_path / "test_project.qda"

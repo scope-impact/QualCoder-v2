@@ -72,6 +72,7 @@ from src.contexts.coding.core.invariants import (
     is_code_name_unique,
     is_valid_category_name,
     is_valid_code_name,
+    is_valid_importance,
     is_valid_text_position,
 )
 from src.shared.common.types import (
@@ -261,6 +262,10 @@ def derive_rename_code(
     code = next((c for c in state.existing_codes if c.id == code_id), None)
     if code is None:
         return CodeNotRenamed.not_found(code_id)
+
+    # No-op check: if the new name is the same as the current name, reject
+    if new_name.strip().lower() == code.name.strip().lower():
+        return CodeNotRenamed.same_name(code_id)
 
     # Validate new name: distinguish empty from too-long
     if not is_non_empty_string(new_name):
@@ -504,6 +509,10 @@ def derive_rename_category(
     if category is None:
         return CategoryNotRenamed.not_found(category_id)
 
+    # No-op check: if the new name is the same as the current name, reject
+    if new_name.strip().lower() == category.name.strip().lower():
+        return CategoryNotRenamed.same_name(category_id)
+
     if not is_valid_category_name(new_name):
         return CategoryNotRenamed.empty_name(category_id)
 
@@ -561,7 +570,7 @@ def derive_apply_code_to_text(
     end: int,
     selected_text: str,
     memo: str | None,
-    importance: int,  # noqa: ARG001 - reserved for importance levels
+    importance: int,
     owner: str | None,  # noqa: ARG001 - reserved for audit trail
     state: CodingState,
 ) -> SegmentCoded | SegmentNotCoded:
@@ -590,6 +599,10 @@ def derive_apply_code_to_text(
     # Check source exists
     if not state.source_exists:
         return SegmentNotCoded.source_not_found(source_id)
+
+    # Validate importance
+    if not is_valid_importance(importance):
+        return SegmentNotCoded.invalid_importance(importance)
 
     # Validate position
     try:
@@ -691,7 +704,7 @@ def derive_apply_code_to_av(
     end_ms: int,
     transcript: str | None,
     memo: str | None,
-    importance: int,  # noqa: ARG001 - reserved for importance levels
+    importance: int,
     owner: str | None,  # noqa: ARG001 - reserved for audit trail
     state: CodingState,
 ) -> AVSegmentCoded | AVSegmentNotCoded:
@@ -705,7 +718,7 @@ def derive_apply_code_to_av(
         end_ms: End time in milliseconds
         transcript: Transcript excerpt for this range
         memo: Optional memo
-        importance: Importance level
+        importance: Importance level (0-2)
         owner: Owner identifier
         state: Current coding state
 
@@ -720,6 +733,10 @@ def derive_apply_code_to_av(
     # Check source exists
     if not state.source_exists:
         return AVSegmentNotCoded.source_not_found(source_id)
+
+    # Validate importance
+    if not is_valid_importance(importance):
+        return AVSegmentNotCoded.invalid_importance(importance)
 
     # Validate time range
     if start_ms < 0 or end_ms <= start_ms:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -51,8 +52,9 @@ class VersionControlListener:
     """Batches mutation events with debouncing and triggers auto-commit.
 
     All mutation events arrive on the Qt main thread (the unified qasync
-    event loop), so we can use a simple QTimer for debouncing without any
-    threading concerns.
+    event loop).  The debounce timer fires on the main thread, then the
+    heavy I/O (sqlite dump + git) is offloaded via ``asyncio.to_thread``
+    so the UI stays responsive.
     """
 
     DEBOUNCE_MS = 500
@@ -75,6 +77,7 @@ class VersionControlListener:
         self._timer.timeout.connect(self._flush)
         self._subscriptions: list[Subscription] = []
         self._enabled: bool = False
+        self._commit_in_progress: bool = False
 
     @property
     def enabled(self) -> bool:
@@ -98,7 +101,7 @@ class VersionControlListener:
         )
 
     def disable(self) -> None:
-        """Disable the listener and flush any pending events."""
+        """Disable the listener and flush any pending events synchronously."""
         if not self._enabled:
             return
         self._enabled = False
@@ -112,7 +115,8 @@ class VersionControlListener:
         self._timer.stop()
 
         if self._pending_events:
-            self._flush()
+            # On disable (project close), flush synchronously so data is saved.
+            self._flush_sync()
 
         for subscription in self._subscriptions:
             subscription.cancel()
@@ -133,25 +137,22 @@ class VersionControlListener:
         )
         self._timer.start()  # (re)starts the single-shot timer
 
-    def _flush(self) -> None:
-        """Flush pending events via auto_commit command handler."""
+    def _flush_sync(self) -> None:
+        """Synchronous flush — used only during disable (project close)."""
         if not self._pending_events:
             return
         events_to_commit = tuple(self._pending_events)
         self._pending_events.clear()
-        self._timer.stop()
+        self._flush_sync_from(events_to_commit)
 
-        logger.debug(
-            "VCS debounce timer fired — flushing %d event(s) for auto-commit",
-            len(events_to_commit),
-        )
-
+    def _flush_sync_from(self, events: tuple) -> None:
+        """Run auto_commit synchronously on the current thread."""
         from src.contexts.projects.core.commandHandlers.auto_commit import auto_commit
         from src.contexts.projects.core.vcs_commands import AutoCommitCommand
 
         command = AutoCommitCommand(
             project_path=str(self._project_path),
-            events=list(events_to_commit),
+            events=list(events),
         )
         result = auto_commit(
             command=command,
@@ -159,9 +160,76 @@ class VersionControlListener:
             git_adapter=self._git_adapter,
             event_bus=self._event_bus,
         )
+        self._commit_in_progress = False
         if result.is_failure:
             logger.error(
                 "VCS auto-commit failed: %s [%s]", result.error, result.error_code
             )
         else:
-            logger.info("VCS auto-commit succeeded (%d events)", len(events_to_commit))
+            logger.info("VCS auto-commit succeeded (%d events)", len(events))
+
+    def _flush(self) -> None:
+        """Flush pending events via auto_commit in a background thread.
+
+        Uses ``asyncio.to_thread`` on the qasync event loop so the heavy
+        I/O (sqlite dump, git add, git commit) doesn't block the UI.
+        """
+        if not self._pending_events:
+            return
+        if self._commit_in_progress:
+            # Re-arm the timer so we retry after the current commit finishes.
+            logger.debug("VCS flush: commit already in progress, re-arming timer")
+            self._timer.start()
+            return
+
+        events_to_commit = tuple(self._pending_events)
+        self._pending_events.clear()
+        self._timer.stop()
+        self._commit_in_progress = True
+
+        logger.debug(
+            "VCS debounce timer fired — flushing %d event(s) for auto-commit",
+            len(events_to_commit),
+        )
+
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            # No running loop (tests without qasync) — fall back to synchronous.
+            self._flush_sync_from(events_to_commit)
+            return
+        loop.create_task(self._commit_async(events_to_commit))
+
+    async def _commit_async(self, events: tuple) -> None:
+        """Run auto_commit off the main thread via asyncio.to_thread."""
+        from src.contexts.projects.core.commandHandlers.auto_commit import auto_commit
+        from src.contexts.projects.core.vcs_commands import AutoCommitCommand
+
+        command = AutoCommitCommand(
+            project_path=str(self._project_path),
+            events=list(events),
+        )
+
+        try:
+            result = await asyncio.to_thread(
+                auto_commit,
+                command=command,
+                diffable_adapter=self._diffable_adapter,
+                git_adapter=self._git_adapter,
+                event_bus=self._event_bus,
+            )
+        except Exception:
+            logger.exception("VCS auto-commit raised an exception")
+            # Re-queue events so they aren't silently lost.
+            self._pending_events.extend(events)
+            self._timer.start()
+            return
+        finally:
+            self._commit_in_progress = False
+
+        if result.is_failure:
+            logger.error(
+                "VCS auto-commit failed: %s [%s]", result.error, result.error_code
+            )
+        else:
+            logger.info("VCS auto-commit succeeded (%d events)", len(events))

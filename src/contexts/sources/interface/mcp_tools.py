@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 from returns.result import Failure, Result, Success
 
+from src.contexts.projects.core.events import NavigatedToSegment
 from src.shared.common.mcp_types import ToolDefinition, ToolParameter
 from src.shared.common.types import SourceId
 
@@ -441,6 +442,14 @@ class SourceTools:
         if source is None:
             return Failure(f"Source not found: {source_id}")
 
+        event = NavigatedToSegment.create(
+            source_id=SourceId(value=str(source_id)),
+            position_start=int(start_pos),
+            position_end=int(end_pos),
+            highlight=bool(highlight),
+        )
+        self._ctx.event_bus.publish(event)
+
         return Success(
             {
                 "success": True,
@@ -502,9 +511,9 @@ class SourceTools:
         name = arguments.get("name")
         content = arguments.get("content")
 
-        if name is None:
+        if not name:
             return Failure("Missing required parameter: name")
-        if content is None:
+        if not content:
             return Failure("Missing required parameter: content")
 
         command = AddTextSourceCommand(

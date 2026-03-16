@@ -14,7 +14,6 @@ from typing import Any
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -29,8 +28,9 @@ from design_system import (
     RADIUS,
     SPACING,
     TYPOGRAPHY,
+    BaseStyledDialog,
     ColorPalette,
-    Icon,
+    DialogConfig,
     get_colors,
 )
 
@@ -38,7 +38,7 @@ from design_system import (
 from src.shared.presentation.molecules.memo import MemoListItem
 
 
-class MemoDialog(QDialog):
+class MemoDialog(BaseStyledDialog):
     """
     Base memo dialog for editing memos.
 
@@ -64,177 +64,65 @@ class MemoDialog(QDialog):
         colors: ColorPalette = None,
         parent=None,
     ):
-        super().__init__(parent)
-        self._colors = colors or get_colors()
-        self._title = title
+        self._memo_content = content
         self._author = author
         self._timestamp = timestamp
-        self._icon_name = icon_name
 
-        self.setWindowTitle(title)
-        self.setModal(True)
-        self.setMinimumSize(400, 300)
-
-        self._setup_ui(content)
-
-    def _setup_ui(self, content: str):
-        """Build the dialog UI."""
-        self.setStyleSheet(f"""
-            QDialog {{
-                background-color: {self._colors.surface};
-            }}
-        """)
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
-
-        # Header
-        self._setup_header(layout)
-
-        # Content area
-        content_frame = QFrame()
-        content_frame.setStyleSheet(f"""
-            QFrame {{
-                background-color: {self._colors.surface};
-            }}
-        """)
-        content_layout = QVBoxLayout(content_frame)
-        content_layout.setContentsMargins(
-            SPACING.lg, SPACING.md, SPACING.lg, SPACING.md
+        super().__init__(
+            DialogConfig(
+                title=title,
+                icon_name=icon_name,
+                action_text="Save",
+                min_size=(400, 300),
+            ),
+            colors=colors,
+            parent=parent,
         )
-        content_layout.setSpacing(SPACING.md)
+
+    def _build_body(self, body_layout: QVBoxLayout) -> None:
+        c = self._colors
+        body_layout.setContentsMargins(SPACING.lg, SPACING.md, SPACING.lg, SPACING.md)
+        body_layout.setSpacing(SPACING.md)
 
         # Metadata display
         if self._author or self._timestamp:
             metadata_label = QLabel(self.get_metadata_text())
             metadata_label.setStyleSheet(f"""
-                color: {self._colors.text_secondary};
+                color: {c.text_secondary};
                 font-size: {TYPOGRAPHY.text_xs}px;
             """)
-            content_layout.addWidget(metadata_label)
+            body_layout.addWidget(metadata_label)
 
         # Text editor
         self._editor = QTextEdit()
-        self._editor.setPlainText(content)
+        self._editor.setPlainText(self._memo_content)
         self._editor.setStyleSheet(f"""
             QTextEdit {{
-                background-color: {self._colors.surface_light};
-                color: {self._colors.text_primary};
-                border: 1px solid {self._colors.border};
+                background-color: {c.surface_light};
+                color: {c.text_primary};
+                border: 1px solid {c.border};
                 border-radius: {RADIUS.md}px;
                 padding: {SPACING.md}px;
                 font-size: {TYPOGRAPHY.text_sm}px;
             }}
             QTextEdit:focus {{
-                border-color: {self._colors.primary};
+                border-color: {c.primary};
             }}
         """)
         self._editor.textChanged.connect(
             lambda: self.content_changed.emit(self._editor.toPlainText())
         )
-        content_layout.addWidget(self._editor, 1)
+        body_layout.addWidget(self._editor, 1)
 
-        layout.addWidget(content_frame, 1)
-
-        # Footer with buttons
-        self._setup_footer(layout)
-
-    def _setup_header(self, layout: QVBoxLayout):
-        """Setup the dialog header."""
-        header = QFrame()
-        header.setStyleSheet(f"""
-            QFrame {{
-                background-color: {self._colors.surface_light};
-                border-bottom: 1px solid {self._colors.border};
-            }}
-        """)
-        header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(SPACING.lg, SPACING.md, SPACING.lg, SPACING.md)
-
-        self._icon = Icon(
-            self._icon_name,
-            size=20,
-            color=self._colors.primary,
-            colors=self._colors,
-        )
-        header_layout.addWidget(self._icon)
-
-        # Title
-        title_label = QLabel(self._title)
-        title_label.setStyleSheet(f"""
-            color: {self._colors.text_primary};
-            font-size: {TYPOGRAPHY.text_lg}px;
-            font-weight: {TYPOGRAPHY.weight_semibold};
-        """)
-        header_layout.addWidget(title_label)
-        header_layout.addStretch()
-
-        layout.addWidget(header)
-
-    def _setup_footer(self, layout: QVBoxLayout):
-        """Setup the dialog footer with buttons."""
-        footer = QFrame()
-        footer.setStyleSheet(f"""
-            QFrame {{
-                background-color: {self._colors.surface_light};
-                border-top: 1px solid {self._colors.border};
-            }}
-        """)
-        footer_layout = QHBoxLayout(footer)
-        footer_layout.setContentsMargins(SPACING.lg, SPACING.md, SPACING.lg, SPACING.md)
-        footer_layout.addStretch()
-
-        # Cancel button
-        self._cancel_btn = QPushButton("Cancel")
-        self._cancel_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._cancel_btn.setStyleSheet(f"""
-            QPushButton {{
-                background-color: {self._colors.surface};
-                color: {self._colors.text_primary};
-                border: 1px solid {self._colors.border};
-                border-radius: {RADIUS.md}px;
-                padding: {SPACING.sm}px {SPACING.lg}px;
-                font-size: {TYPOGRAPHY.text_sm}px;
-            }}
-            QPushButton:hover {{
-                background-color: {self._colors.surface_light};
-            }}
-        """)
-        self._cancel_btn.clicked.connect(self._on_cancel)
-        footer_layout.addWidget(self._cancel_btn)
-
-        # Save button
-        self._save_btn = QPushButton("Save")
-        self._save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._save_btn.setStyleSheet(f"""
-            QPushButton {{
-                background-color: {self._colors.primary};
-                color: {self._colors.primary_foreground};
-                border: none;
-                border-radius: {RADIUS.md}px;
-                padding: {SPACING.sm}px {SPACING.lg}px;
-                font-size: {TYPOGRAPHY.text_sm}px;
-                font-weight: {TYPOGRAPHY.weight_medium};
-            }}
-            QPushButton:hover {{
-                background-color: {self._colors.primary_light};
-            }}
-        """)
-        self._save_btn.clicked.connect(self._on_save)
-        footer_layout.addWidget(self._save_btn)
-
-        layout.addWidget(footer)
-
-    def _on_save(self):
+    def _on_action_clicked(self):
         """Handle save button click."""
         self.save_clicked.emit()
         self.accept()
 
-    def _on_cancel(self):
-        """Handle cancel button click."""
+    def reject(self):
+        """Handle cancel."""
         self.cancel_clicked.emit()
-        self.reject()
+        super().reject()
 
     def get_content(self) -> str:
         """Get the current memo content."""
@@ -255,7 +143,7 @@ class MemoDialog(QDialog):
 
     def get_title(self) -> str:
         """Get the dialog title."""
-        return self._title
+        return self._config.title
 
 
 class FileMemoDialog(MemoDialog):
@@ -319,49 +207,18 @@ class CodeMemoDialog(MemoDialog):
             parent=parent,
         )
 
-    def _setup_header(self, layout: QVBoxLayout):
-        """Setup header with code color indicator."""
-        header = QFrame()
-        header.setStyleSheet(f"""
-            QFrame {{
-                background-color: {self._colors.surface_light};
-                border-bottom: 1px solid {self._colors.border};
-            }}
-        """)
-        header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(SPACING.lg, SPACING.md, SPACING.lg, SPACING.md)
-
-        # Color indicator
-        self._color_indicator = QFrame()
-        self._color_indicator.setFixedSize(20, 20)
-        self._color_indicator.setStyleSheet(f"""
+    def _on_header_built(self, header_layout: QHBoxLayout) -> None:
+        """Inject color indicator before the icon in the header."""
+        # Insert color indicator at position 0, before the icon
+        color_indicator = QFrame()
+        color_indicator.setFixedSize(20, 20)
+        color_indicator.setStyleSheet(f"""
             QFrame {{
                 background-color: {self._code_color};
                 border-radius: {RADIUS.sm}px;
             }}
         """)
-        header_layout.addWidget(self._color_indicator)
-
-        # Icon
-        self._icon = Icon(
-            "mdi6.label",
-            size=20,
-            color=self._colors.primary,
-            colors=self._colors,
-        )
-        header_layout.addWidget(self._icon)
-
-        # Title
-        title_label = QLabel(self._title)
-        title_label.setStyleSheet(f"""
-            color: {self._colors.text_primary};
-            font-size: {TYPOGRAPHY.text_lg}px;
-            font-weight: {TYPOGRAPHY.weight_semibold};
-        """)
-        header_layout.addWidget(title_label)
-        header_layout.addStretch()
-
-        layout.addWidget(header)
+        header_layout.insertWidget(0, color_indicator)
 
 
 class SegmentMemoDialog(MemoDialog):
@@ -394,100 +251,72 @@ class SegmentMemoDialog(MemoDialog):
             parent=parent,
         )
 
-    def _setup_ui(self, content: str):
-        """Build the dialog UI with segment preview."""
-        self.setStyleSheet(f"""
-            QDialog {{
-                background-color: {self._colors.surface};
-            }}
-        """)
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
-
-        # Header
-        self._setup_header(layout)
-
-        # Content area
-        content_frame = QFrame()
-        content_frame.setStyleSheet(f"""
-            QFrame {{
-                background-color: {self._colors.surface};
-            }}
-        """)
-        content_layout = QVBoxLayout(content_frame)
-        content_layout.setContentsMargins(
-            SPACING.lg, SPACING.md, SPACING.lg, SPACING.md
-        )
-        content_layout.setSpacing(SPACING.md)
+    def _build_body(self, body_layout: QVBoxLayout) -> None:
+        c = self._colors
+        body_layout.setContentsMargins(SPACING.lg, SPACING.md, SPACING.lg, SPACING.md)
+        body_layout.setSpacing(SPACING.md)
 
         # Segment preview
         preview_label = QLabel("Coded Text:")
         preview_label.setStyleSheet(f"""
-            color: {self._colors.text_secondary};
+            color: {c.text_secondary};
             font-size: {TYPOGRAPHY.text_xs}px;
             font-weight: {TYPOGRAPHY.weight_medium};
         """)
-        content_layout.addWidget(preview_label)
+        body_layout.addWidget(preview_label)
 
         self._segment_preview = QLabel(self._truncate_text(self._segment_text, 200))
         self._segment_preview.setWordWrap(True)
         self._segment_preview.setStyleSheet(f"""
             QLabel {{
                 background-color: {self._code_color}40;
-                color: {self._colors.text_primary};
+                color: {c.text_primary};
                 border-left: 3px solid {self._code_color};
                 padding: {SPACING.sm}px;
                 font-size: {TYPOGRAPHY.text_sm}px;
                 font-style: italic;
             }}
         """)
-        content_layout.addWidget(self._segment_preview)
+        body_layout.addWidget(self._segment_preview)
 
         # Metadata display
         if self._author or self._timestamp:
             metadata_label = QLabel(self.get_metadata_text())
             metadata_label.setStyleSheet(f"""
-                color: {self._colors.text_secondary};
+                color: {c.text_secondary};
                 font-size: {TYPOGRAPHY.text_xs}px;
             """)
-            content_layout.addWidget(metadata_label)
+            body_layout.addWidget(metadata_label)
 
         # Memo label
         memo_label = QLabel("Memo:")
         memo_label.setStyleSheet(f"""
-            color: {self._colors.text_secondary};
+            color: {c.text_secondary};
             font-size: {TYPOGRAPHY.text_xs}px;
             font-weight: {TYPOGRAPHY.weight_medium};
         """)
-        content_layout.addWidget(memo_label)
+        body_layout.addWidget(memo_label)
 
         # Text editor
         self._editor = QTextEdit()
-        self._editor.setPlainText(content)
+        self._editor.setPlainText(self._memo_content)
         self._editor.setStyleSheet(f"""
             QTextEdit {{
-                background-color: {self._colors.surface_light};
-                color: {self._colors.text_primary};
-                border: 1px solid {self._colors.border};
+                background-color: {c.surface_light};
+                color: {c.text_primary};
+                border: 1px solid {c.border};
                 border-radius: {RADIUS.md}px;
                 padding: {SPACING.md}px;
                 font-size: {TYPOGRAPHY.text_sm}px;
             }}
             QTextEdit:focus {{
-                border-color: {self._colors.primary};
+                border-color: {c.primary};
             }}
         """)
         self._editor.textChanged.connect(
             lambda: self.content_changed.emit(self._editor.toPlainText())
         )
-        content_layout.addWidget(self._editor, 1)
-
-        layout.addWidget(content_frame, 1)
-
-        # Footer with buttons
-        self._setup_footer(layout)
+        body_layout.addWidget(self._editor, 1)
 
     def _truncate_text(self, text: str, max_length: int) -> str:
         """Truncate text with ellipsis if too long."""

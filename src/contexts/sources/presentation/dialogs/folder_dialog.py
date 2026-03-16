@@ -15,12 +15,18 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import (
-    QDialog,
-    QDialogButtonBox,
-    QFormLayout,
     QLabel,
     QLineEdit,
     QVBoxLayout,
+)
+
+from design_system import (
+    RADIUS,
+    SPACING,
+    TYPOGRAPHY,
+    BaseStyledDialog,
+    ColorPalette,
+    DialogConfig,
 )
 
 if TYPE_CHECKING:
@@ -34,14 +40,15 @@ class FolderFormData:
     name: str
 
 
-class FolderDialog(QDialog):
+class FolderDialog(BaseStyledDialog):
     """
-    Dialog for creating or renaming a folder.
+    Dialog for creating a folder.
 
     Args:
         parent: Parent widget
         existing_name: Pre-fill name for rename operations
         title: Dialog title (default: "Create Folder")
+        colors: Color palette to use
     """
 
     def __init__(
@@ -49,46 +56,65 @@ class FolderDialog(QDialog):
         parent: QWidget | None = None,
         existing_name: str = "",
         title: str = "Create Folder",
+        colors: ColorPalette | None = None,
+        header_icon: str = "mdi6.folder-plus",
+        action_text: str = "Create",
     ) -> None:
-        super().__init__(parent)
+        self._existing_name = existing_name
         self._folder_name = ""
 
-        self.setWindowTitle(title)
-        self.setMinimumWidth(300)
-        self.setModal(True)
+        super().__init__(
+            DialogConfig(
+                title=title,
+                icon_name=header_icon,
+                action_text=action_text,
+                action_initially_enabled=False,
+                min_size=(380, 220),
+                max_size=(480, 300),
+            ),
+            colors=colors,
+            parent=parent,
+        )
 
-        self._setup_ui(existing_name)
+    def _build_body(self, body_layout: QVBoxLayout) -> None:
+        c = self._colors
 
-    def _setup_ui(self, existing_name: str) -> None:
-        """Set up the dialog UI."""
-        layout = QVBoxLayout(self)
-        layout.setSpacing(16)
-
-        # Form
-        form_layout = QFormLayout()
-        form_layout.setSpacing(8)
+        # Folder name input
+        name_label = QLabel("Folder Name")
+        name_label.setStyleSheet(f"""
+            color: {c.text_secondary};
+            font-size: {TYPOGRAPHY.text_sm}px;
+            font-weight: {TYPOGRAPHY.weight_medium};
+        """)
+        body_layout.addWidget(name_label)
 
         self._name_input = QLineEdit()
-        self._name_input.setPlaceholderText("Enter folder name")
-        self._name_input.setText(existing_name)
+        self._name_input.setPlaceholderText("Enter folder name...")
+        self._name_input.setText(self._existing_name)
+        self._name_input.setStyleSheet(f"""
+            QLineEdit {{
+                background-color: {c.surface_light};
+                color: {c.text_primary};
+                border: 1px solid {c.border};
+                border-radius: {RADIUS.md}px;
+                padding: {SPACING.sm}px {SPACING.md}px;
+                font-size: {TYPOGRAPHY.text_base}px;
+            }}
+            QLineEdit:focus {{
+                border-color: {c.primary};
+            }}
+        """)
         self._name_input.textChanged.connect(self._validate_input)
-        form_layout.addRow("Name:", self._name_input)
-
-        layout.addLayout(form_layout)
+        body_layout.addWidget(self._name_input)
 
         # Error label
         self._error_label = QLabel()
-        self._error_label.setStyleSheet("color: #dc3545;")
+        self._error_label.setStyleSheet(f"""
+            color: {c.error};
+            font-size: {TYPOGRAPHY.text_sm}px;
+        """)
         self._error_label.setVisible(False)
-        layout.addWidget(self._error_label)
-
-        # Buttons
-        self._button_box = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
-        self._button_box.accepted.connect(self._on_accept)
-        self._button_box.rejected.connect(self.reject)
-        layout.addWidget(self._button_box)
+        body_layout.addWidget(self._error_label)
 
         # Initial validation
         self._validate_input()
@@ -96,20 +122,19 @@ class FolderDialog(QDialog):
     def _validate_input(self) -> None:
         """Validate the folder name input."""
         name = self._name_input.text().strip()
-        ok_button = self._button_box.button(QDialogButtonBox.StandardButton.Ok)
 
         if not name:
-            ok_button.setEnabled(False)
+            self.set_action_enabled(False)
             self._error_label.setVisible(False)
         elif "/" in name or "\\" in name:
-            ok_button.setEnabled(False)
+            self.set_action_enabled(False)
             self._error_label.setText("Folder name cannot contain / or \\")
             self._error_label.setVisible(True)
         else:
-            ok_button.setEnabled(True)
+            self.set_action_enabled(True)
             self._error_label.setVisible(False)
 
-    def _on_accept(self) -> None:
+    def _on_action_clicked(self) -> None:
         """Handle accept action."""
         self._folder_name = self._name_input.text().strip()
         self.accept()
@@ -136,9 +161,13 @@ class RenameFolderDialog(FolderDialog):
         self,
         parent: QWidget | None = None,
         existing_name: str = "",
+        colors: ColorPalette | None = None,
     ) -> None:
         super().__init__(
             parent=parent,
             existing_name=existing_name,
             title="Rename Folder",
+            colors=colors,
+            header_icon="mdi6.folder-edit",
+            action_text="Rename",
         )

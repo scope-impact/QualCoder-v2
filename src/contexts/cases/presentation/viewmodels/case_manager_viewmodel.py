@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QTimer, Signal
 
 from src.contexts.cases.core.commandHandlers import (
     create_case,
@@ -120,6 +120,12 @@ class CaseManagerViewModel(QObject):
         # Selection state
         self._selected_case_id: str | None = None
 
+        # Debounce timer for summary_changed to avoid signal storms on bulk ops
+        self._summary_timer = QTimer(self)
+        self._summary_timer.setSingleShot(True)
+        self._summary_timer.setInterval(50)
+        self._summary_timer.timeout.connect(self.summary_changed.emit)
+
         # Connect to signal bridge if provided
         if self._signal_bridge is not None:
             self._connect_signals()
@@ -180,22 +186,22 @@ class CaseManagerViewModel(QObject):
     def _on_attribute_set(self, payload: CaseAttributePayload) -> None:
         """Handle attribute set event."""
         self._emit_case_update(payload.case_id)
-        self.summary_changed.emit()
+        self._summary_timer.start()
 
     def _on_attribute_removed(self, payload: CaseAttributePayload) -> None:
         """Handle attribute removed event."""
         self._emit_case_update(payload.case_id)
-        self.summary_changed.emit()
+        self._summary_timer.start()
 
     def _on_source_linked(self, payload: SourceLinkPayload) -> None:
         """Handle source linked event."""
         self._emit_case_update(payload.case_id)
-        self.summary_changed.emit()
+        self._summary_timer.start()
 
     def _on_source_unlinked(self, payload: SourceLinkPayload) -> None:
         """Handle source unlinked event."""
         self._emit_case_update(payload.case_id)
-        self.summary_changed.emit()
+        self._summary_timer.start()
 
     def _emit_case_update(self, case_id: str) -> None:
         """Fetch a case by ID and emit case_updated if found."""

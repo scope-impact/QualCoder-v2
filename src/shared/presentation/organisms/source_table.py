@@ -429,6 +429,8 @@ class SourceTable(QFrame):
             }}
         """)
 
+        self._table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self._table.customContextMenuRequested.connect(self._on_table_context_menu)
         self._table.cellClicked.connect(self._on_cell_click)
         self._table.cellDoubleClicked.connect(self._on_cell_double_click)
 
@@ -570,7 +572,26 @@ class SourceTable(QFrame):
         """
 
     def _show_context_menu(self, button: QPushButton, source_id: str):
-        """Show context menu for source actions."""
+        """Show context menu for source actions (via ⋮ button)."""
+        self._show_context_menu_at(
+            button.mapToGlobal(button.rect().bottomLeft()), source_id
+        )
+
+    def _on_table_context_menu(self, position):
+        """Handle right-click on the table to show source context menu."""
+        item = self._table.itemAt(position)
+        row = self._table.rowAt(position.y()) if item is None else item.row()
+
+        if row < 0 or row not in self._source_map:
+            return
+
+        source_id = self._source_map[row].id
+        self._show_context_menu_at(
+            self._table.viewport().mapToGlobal(position), source_id
+        )
+
+    def _show_context_menu_at(self, global_pos, source_id: str):
+        """Show context menu at a global position for the given source."""
         menu = QMenu(self)
         menu.setStyleSheet(f"""
             QMenu {{
@@ -589,26 +610,21 @@ class SourceTable(QFrame):
             }}
         """)
 
-        # View Metadata action
         view_action = menu.addAction("View Metadata")
         view_action.triggered.connect(lambda: self.view_metadata.emit(source_id))
 
-        # Open for Coding action
         code_action = menu.addAction("Open for Coding")
         code_action.triggered.connect(lambda: self.open_for_coding.emit(source_id))
 
         menu.addSeparator()
 
-        # Export action
         export_action = menu.addAction("Export")
         export_action.triggered.connect(lambda: self.export_sources.emit([source_id]))
 
-        # Delete action
         delete_action = menu.addAction("Delete")
         delete_action.triggered.connect(lambda: self.delete_sources.emit([source_id]))
 
-        # Show menu below the button
-        menu.exec(button.mapToGlobal(button.rect().bottomLeft()))
+        menu.exec(global_pos)
 
     def _on_cell_click(self, row: int, col: int):
         """Handle cell click."""

@@ -7,7 +7,7 @@ across all screens. Screens fill the toolbar and content slots.
 Structure (Modern Layout - QC-047):
 ┌─────────────────────────────────────────────────────────┐
 │ UNIFIED NAV BAR                                         │
-│ QUALCODER  │ Project │ Files │ Coding │ Reports │ AI   │
+│ QUALCODER  │ Project │ Files │ Cases │ Coding │ History │
 ├─────────────────────────────────────────────────────────┤
 │ TOOLBAR                                    ← slot       │
 │ [context-specific buttons and actions]                  │
@@ -49,10 +49,9 @@ from design_system import (
 NAV_ITEMS = [
     ("project", "Project"),
     ("files", "Files"),
+    ("cases", "Cases"),
     ("coding", "Coding"),
     ("history", "History"),
-    ("reports", "Reports"),
-    ("ai", "AI"),
 ]
 
 
@@ -62,13 +61,10 @@ MENU_ITEMS = [
     ("files", "Files"),
     ("coding", "Coding"),
     ("history", "History"),
-    ("reports", "Reports"),
-    ("ai", "AI"),
 ]
 
 TAB_ITEMS = [
     ("coding", "Coding", "mdi6.code-tags"),
-    ("reports", "Reports", "mdi6.chart-box"),
 ]
 
 
@@ -195,7 +191,7 @@ class UnifiedNavBar(QFrame):
 
     Structure:
     ┌─────────────────────────────────────────────────────────────────┐
-    │ QUALCODER  │ Project │ Files │ Coding │ Reports │ AI   [☁][⚙] │
+    │ QUALCODER  │ Project │ Files │ Cases │ Coding │ History    [⚙] │
     └─────────────────────────────────────────────────────────────────┘
     """
 
@@ -325,7 +321,7 @@ class AppShell(QMainWindow):
 
     This is the fixed template that all screens plug into.
     It provides:
-    - Unified navigation bar (QUALCODER | Project | Files | Coding | Reports | AI)
+    - Unified navigation bar (QUALCODER | Project | Files | Cases | Coding | History)
     - Toolbar slot (filled by screens)
     - Content slot (filled by screens)
 

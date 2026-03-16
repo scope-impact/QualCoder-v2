@@ -18,7 +18,7 @@ from src.shared.core.validation import is_non_empty_string
 # - 3-63 characters
 # - lowercase letters, numbers, hyphens, dots
 # - Must start/end with letter or number
-_BUCKET_NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9.\-]{1,61}[a-z0-9]$")
+_BUCKET_NAME_PATTERN = re.compile(r"^[a-z0-9]([a-z0-9.\-]{0,61}[a-z0-9])?$")
 
 
 def is_valid_bucket_name(name: str) -> bool:

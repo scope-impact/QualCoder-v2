@@ -40,8 +40,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QDialog,
-    QDialogButtonBox,
-    QFormLayout,
+    QLabel,
     QLineEdit,
     QMessageBox,
     QTextEdit,
@@ -49,7 +48,15 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from design_system import ColorPalette, get_colors
+from design_system import (
+    RADIUS,
+    SPACING,
+    TYPOGRAPHY,
+    BaseStyledDialog,
+    ColorPalette,
+    DialogConfig,
+    get_colors,
+)
 from src.shared.presentation.dto import CaseDTO, CaseSummaryDTO
 
 from ..pages import CaseManagerPage
@@ -60,42 +67,90 @@ if TYPE_CHECKING:
     from ..viewmodels import CaseManagerViewModel
 
 
-class CreateCaseDialog(QDialog):
+class CreateCaseDialog(BaseStyledDialog):
     """Dialog for creating a new case."""
 
     def __init__(self, colors: ColorPalette = None, parent=None):
-        super().__init__(parent)
-        self._colors = colors or get_colors()
-        self.setWindowTitle("Create New Case")
-        self.setMinimumWidth(400)
+        super().__init__(
+            DialogConfig(
+                title="Create New Case",
+                icon_name="mdi6.folder-plus",
+                action_text="Create Case",
+                action_initially_enabled=False,
+                min_size=(400, 300),
+                max_size=(500, 450),
+            ),
+            colors=colors,
+            parent=parent,
+        )
 
-        self._setup_ui()
+    def _build_body(self, body_layout: QVBoxLayout) -> None:
+        c = self._colors
 
-    def _setup_ui(self):
-        """Build the dialog UI."""
-        layout = QVBoxLayout(self)
-
-        # Form
-        form = QFormLayout()
+        # Case name input
+        name_label = QLabel("Case Name")
+        name_label.setStyleSheet(f"""
+            color: {c.text_secondary};
+            font-size: {TYPOGRAPHY.text_sm}px;
+            font-weight: {TYPOGRAPHY.weight_medium};
+        """)
+        body_layout.addWidget(name_label)
 
         self._name_input = QLineEdit()
         self._name_input.setPlaceholderText("Enter case name...")
-        form.addRow("Name:", self._name_input)
+        self._name_input.setStyleSheet(f"""
+            QLineEdit {{
+                background-color: {c.surface_light};
+                color: {c.text_primary};
+                border: 1px solid {c.border};
+                border-radius: {RADIUS.md}px;
+                padding: {SPACING.sm}px {SPACING.md}px;
+                font-size: {TYPOGRAPHY.text_base}px;
+            }}
+            QLineEdit:focus {{
+                border-color: {c.primary};
+            }}
+        """)
+        self._name_input.textChanged.connect(self._validate)
+        body_layout.addWidget(self._name_input)
+
+        # Description input (optional)
+        desc_label = QLabel("Description (optional)")
+        desc_label.setStyleSheet(f"""
+            color: {c.text_secondary};
+            font-size: {TYPOGRAPHY.text_sm}px;
+            font-weight: {TYPOGRAPHY.weight_medium};
+        """)
+        body_layout.addWidget(desc_label)
 
         self._description_input = QTextEdit()
-        self._description_input.setPlaceholderText("Optional description...")
-        self._description_input.setMaximumHeight(100)
-        form.addRow("Description:", self._description_input)
+        self._description_input.setPlaceholderText("Add a description for this case...")
+        self._description_input.setMaximumHeight(80)
+        self._description_input.setStyleSheet(f"""
+            QTextEdit {{
+                background-color: {c.surface_light};
+                color: {c.text_primary};
+                border: 1px solid {c.border};
+                border-radius: {RADIUS.md}px;
+                padding: {SPACING.sm}px;
+                font-size: {TYPOGRAPHY.text_sm}px;
+            }}
+            QTextEdit:focus {{
+                border-color: {c.primary};
+            }}
+        """)
+        body_layout.addWidget(self._description_input)
 
-        layout.addLayout(form)
+    def _validate(self):
+        """Validate inputs and enable/disable create button."""
+        name = self._name_input.text().strip()
+        self.set_action_enabled(len(name) > 0)
 
-        # Buttons
-        buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
-        buttons.accepted.connect(self.accept)
-        buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
+    def _on_action_clicked(self):
+        """Handle create button click."""
+        name = self._name_input.text().strip()
+        if name:
+            self.accept()
 
     def get_name(self) -> str:
         """Get the entered name."""

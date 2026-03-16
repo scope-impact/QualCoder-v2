@@ -351,7 +351,7 @@ class TestSegmentMemos:
         save_signals = []
         segment_memo_dialog.save_clicked.connect(lambda: save_signals.append(True))
         segment_memo_dialog.set_content("Test memo")
-        segment_memo_dialog._on_save()
+        segment_memo_dialog._on_action_clicked()
         QApplication.processEvents()
         assert len(save_signals) == 1
 
