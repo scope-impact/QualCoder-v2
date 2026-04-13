@@ -13,7 +13,7 @@ dependencies = [
     # Image processing (MIT-CMU license)
     "pillow>=10.0",
     # HEIC/HEIF image support (Apache-2.0 license)
-    "pillow-heif>=0.18.0",
+    "pillow-heif>=1.3.0",
     # Media playback (LGPL-2.1 - VLC bindings)
     "python-vlc>=3.0",
     "allure-pytest>=2.15.3",
