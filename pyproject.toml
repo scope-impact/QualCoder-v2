@@ -45,7 +45,7 @@ design-system = { workspace = true }
 
 [project.optional-dependencies]
 ddd = [
-    "returns>=0.22",  # Result/Maybe/IO monads
+    "returns>=0.26.0",  # Result/Maybe/IO monads
 ]
 
 [dependency-groups]
@@ -55,7 +55,7 @@ dev = [
     "pytest-xdist[psutil]>=3.0",
     "pre-commit>=4.0.0",
     "ruff>=0.9.0",
-    "returns>=0.22",  # Result monad for domain layer
+    "returns>=0.26.0",  # Result monad for domain layer
     "pytest-cov>=7.0.0",
     "httpx>=0.28.1",
     "boto3>=1.35.0",
