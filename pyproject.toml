@@ -8,7 +8,7 @@ dependencies = [
     # Qt binding (PySide6 preferred - LGPL license)
     "pyside6>=6.5.0",
     # Database
-    "sqlalchemy>=2.0",
+    "sqlalchemy>=2.0.49",
     "python-dotenv>=1.0.0",
     # Image processing (MIT-CMU license)
     "pillow>=10.0",
