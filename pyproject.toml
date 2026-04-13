@@ -23,7 +23,7 @@ dependencies = [
     # Word document extraction (MIT license)
     "python-docx>=1.0",
     # OpenDocument extraction (Apache-2.0 license)
-    "odfpy>=1.4",
+    "odfpy>=1.4.1",
     # MCP server HTTP transport (MIT license)
     "aiohttp>=3.9",
     # VCS: SQLite-to-diffable-JSON for git-friendly snapshots (Apache-2.0)
