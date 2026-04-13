@@ -21,7 +21,7 @@ dependencies = [
     # PDF text extraction (BSD license)
     "pypdf>=4.0",
     # Word document extraction (MIT license)
-    "python-docx>=1.0",
+    "python-docx>=1.2.0",
     # OpenDocument extraction (Apache-2.0 license)
     "odfpy>=1.4",
     # MCP server HTTP transport (MIT license)
